@@ -1,0 +1,189 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                template="./../../template/template.xhtml"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:a="http://xmlns.jcp.org/jsf/passthrough"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns="http://www.w3.org/1999/xhtml" >
+    <ui:define name="content">
+        <h:head>
+            <title>#{userData.userDDs['CURRENCY_MANAGEMENT']}</title>
+
+        </h:head>
+        <h:form id="form" dir="#{userData.dir}" style="margin-right: 15px">
+
+            <p:fieldset legend="تفاصيل  " style="margin-bottom:20px">
+
+                <div class="ui-g-12 ui-xl-12">
+
+                    <div class="ui-g-6 ui-xl-6">
+                        <p:calendar style="width: 35%"  id="date"
+                                    value="#{proWorkOrderMB.workOrderHeadDTO.date}"
+                                    pattern="dd/MM/yyyy  HH:mm:ss"  showButtonPanel="true" >
+
+                        </p:calendar>
+                    </div>
+                    <div class="ui-g-6 ui-xl-6">
+                        <p:outputLabel style="width: 75px;margin-right: 6%"  value="التاريخ" />
+
+                    </div>
+                </div>
+
+                <div class="ui-g-12 ui-xl-12">
+
+                    <div class="ui-g-6 ui-xl-6">
+                        <p:inputText style="width: 35%!important" id="ad112" value="#{proWorkOrderMB.workOrderHeadDTO.workOrderNum}"/>
+                    </div>
+                    <div class="ui-g-6 ui-xl-6">
+                        <p:outputLabel style="width: 85px;margin-right: 3%;" value="رقم امر الشغل "/>
+
+                    </div>
+                </div>
+            </p:fieldset>
+
+
+            <p:fieldset legend="تفاصيل امر الشغل " style="margin-bottom:20px">
+                <p:dataTable 
+                    draggableColumns="true" 
+                    var="recibeDetail" 
+                    widgetVar="recibeDetail"  
+                    rowIndexVar="index" 
+                    value="#{proWorkOrderMB.workOrderDetailDTOList}"
+                    rows="#{userData.rowListCount}" 
+                    paginator="true" 
+                    selection="#{proWorkOrderMB.workOrderDetailDTO}"
+                    selectionMode="single"
+                    rowKey="#{recibeDetail}"
+                    emptyMessage="#{userData.userDDs['EMPTY_TABLE']}"
+                    id="recibeDetail">
+                    <f:facet name="header">
+                        <p:commandButton update="recibeDetail"  class="saddButton" style="float:right" icon="fa fa-plus" title="#{userData.userDDs['ADD']}" action="#{proWorkOrderMB.addProWorkOrderDetail()}" 
+                                         />
+                        <p:outputPanel  >
+                            <h:outputText value="#{userData.userDDs['SEARCH']} : "  style="font-size: large" />
+                            <p:inputText id="globalFilter" a:autofocus="true" onkeyup="PF('recibeDetail').filter()" style="width:150px" />
+                        </p:outputPanel>
+                    </f:facet>
+                    <p:column style="width:2rem">
+                        <p:rowToggler/>
+                    </p:column>
+                    <p:column   headerText="#" style="width: 4vh;text-align: -webkit-auto;font-size: 1.8vh">
+                        <h:outputText  value="#{index+1}" style="font-size: 1.5vh"/>
+                    </p:column>
+                    <p:column  filterStyle="display:none"  style="width: 12vh;text-align: -webkit-auto;font-size: 1.8vh"   sortBy="#{recibeDetail.itemId}" filterBy="#{recibeDetail.itemId}"  filterMatchMode="contains" headerText="#{userData.userDDs['NAME']}">
+                        <h:outputText  value="#{recibeDetail.itemId}" rendered="#{not recibeDetail.markEdit}" style="font-size: 1.5vh"/>
+                        <p:selectOneMenu style="width: 85%" id="itemId" 
+                                         filter="true" filterMatchMode="contains"   
+                                         value="#{recibeDetail.itemId}"
+                                         rendered="#{recibeDetail.markEdit}">
+                            <f:selectItem itemLabel="#{userData.userDDs['CHOOSE']}"  itemValue="" />
+                            <f:selectItems value="#{proWorkOrderMB.invItemDTOList}"  var="recibe" itemLabel="#{recibe.name}" itemValue="#{recibe.id}"/>
+                        </p:selectOneMenu>
+                    </p:column>
+                    <p:column  filterStyle="display:none"  style="width: 12vh;text-align: -webkit-auto;font-size: 1.8vh"   sortBy="#{recibeDetail.symbolId}" filterBy="#{recibeDetail.symbolId}"  filterMatchMode="contains" headerText="الوحدة ">
+                        <h:outputText  value="#{recibeDetail.symbolId}" rendered="#{not recibeDetail.markEdit}" style="font-size: 1.5vh"/>
+                        <p:selectOneMenu style="width: 85%" id="symbolId" 
+                                         filter="true" filterMatchMode="contains"   
+                                         value="#{recibeDetail.symbolId}"
+                                         rendered="#{recibeDetail.markEdit}">
+                            <f:selectItem itemLabel="#{userData.userDDs['CHOOSE']}"  itemValue="" />
+                            <f:selectItems value="#{proWorkOrderMB.symbolDTOList}"  var="recibe" itemLabel="#{recibe.name}" itemValue="#{recibe.id}"/>
+                        </p:selectOneMenu>
+                    </p:column>
+
+                    <p:column style="width: 25vh;text-align: -webkit-auto;font-size: 1.8vh" filterStyle="display:none" sortBy="#{recibeDetail.quantity}" filterBy="#{recibeDetail.quantity}"  filterMatchMode="contains" headerText="الكمية  ">
+                        <h:outputText value="#{recibeDetail.quantity}" rendered="#{not recibeDetail.markEdit}"/>
+                        <p:inputText value="#{recibeDetail.quantity}" rendered="#{recibeDetail.markEdit}" style="width:100%"/>
+                    </p:column>
+
+                    <p:column style="text-align: right;font-size: 15px;border-radius: 0px" >  
+
+                        <p:commandButton  update="@form" class="scloseButton" title="#{userData.userDDs['DELETE']}" 
+                                          action="#{proWorkOrderMB.delete()}" icon="fa fa-remove" >
+                            <f:setPropertyActionListener value="#{recibeDetail}" target="#{proWorkOrderMB.workOrderDetailDTO}" />
+                            <p:confirm header="#{userData.userDDs['COFIGRATION']}"  icon="ui-icon-alert"  message="#{userData.userDDs['ARE_YOU_SURE']}"/>
+                        </p:commandButton>
+                    </p:column>
+
+                    <p:rowExpansion>
+                        <p:dataTable 
+                            draggableColumns="true" 
+                            var="recibeDetail2" 
+                            widgetVar="recibeDetail2"  
+                            rowIndexVar="index" 
+                            value="#{recibeDetail.proWorkOrderDetailRecipeDTOList}"
+                            rows="#{userData.rowListCount}" 
+                            paginator="true" 
+                            selection="#{proWorkOrderMB.proWorkOrderDetailRecipeDTOSelction}"
+                            selectionMode="single"
+                            rowKey="#{recibeDetail2}"
+                            emptyMessage="#{userData.userDDs['EMPTY_TABLE']}"
+                            id="recibeDetail2">
+                            <f:facet name="header">
+                            <p:commandButton update="recibeDetail2"  class="saddButton" style="float:right" icon="fa fa-plus" title="#{userData.userDDs['ADD']}" action="#{proWorkOrderMB.addDetailRecipe()}" />
+                                                 
+                                <p:outputPanel  >
+                                    <h:outputText value="#{userData.userDDs['SEARCH']} : "  style="font-size: large" />
+                                    <p:inputText id="globalFilter" a:autofocus="true" onkeyup="PF('recibeDetail2').filter()" style="width:150px" />
+                                </p:outputPanel>
+                            </f:facet>
+
+                            <p:column   headerText="#" style="width: 4vh;text-align: -webkit-auto;font-size: 1.8vh">
+                                <h:outputText  value="#{index+1}" style="font-size: 1.5vh"/>
+                            </p:column>
+                            <p:column  filterStyle="display:none"  style="width: 12vh;text-align: -webkit-auto;font-size: 1.8vh"   sortBy="#{recibeDetail2.itemId}" filterBy="#{recibeDetail2.itemId}"  filterMatchMode="contains" headerText="#{userData.userDDs['NAME']}">
+                                <h:outputText  value="#{recibeDetail2.itemId}" rendered="#{not recibeDetail2.markEdit}" style="font-size: 1.5vh"/>
+                                <p:selectOneMenu style="width: 85%" id="itemId" 
+                                                 filter="true" filterMatchMode="contains"   
+                                                 value="#{recibeDetail2.itemId}"
+                                                 rendered="#{recibeDetail2.markEdit}">
+                                    <f:selectItem itemLabel="#{userData.userDDs['CHOOSE']}"  itemValue="" />
+                                    <f:selectItems value="#{proWorkOrderMB.invItemDTOList}"  var="recibe" itemLabel="#{recibe.name}" itemValue="#{recibe.id}"/>
+                                </p:selectOneMenu>
+                            </p:column>
+                            <p:column  filterStyle="display:none"  style="width: 12vh;text-align: -webkit-auto;font-size: 1.8vh"   sortBy="#{recibeDetail2.symbolId}" filterBy="#{recibeDetail2.symbolId}"  filterMatchMode="contains" headerText="الوحدة ">
+                                <h:outputText  value="#{recibeDetail2.symbolId}" rendered="#{not recibeDetail2.markEdit}" style="font-size: 1.5vh"/>
+                                <p:selectOneMenu style="width: 85%" id="symbolId" 
+                                                 filter="true" filterMatchMode="contains"   
+                                                 value="#{recibeDetail2.symbolId}"
+                                                 rendered="#{recibeDetail2.markEdit}">
+                                    <f:selectItem itemLabel="#{userData.userDDs['CHOOSE']}"  itemValue="" />
+                                    <f:selectItems value="#{proWorkOrderMB.symbolDTOList}"  var="recibe" itemLabel="#{recibe.name}" itemValue="#{recibe.id}"/>
+                                </p:selectOneMenu>
+                            </p:column>
+
+                            <p:column style="width: 25vh;text-align: -webkit-auto;font-size: 1.8vh" filterStyle="display:none" sortBy="#{recibeDetail2.number}" filterBy="#{recibeDetail2.number}"  filterMatchMode="contains" headerText="العدد ">
+                                <h:outputText value="#{recibeDetail2.number}" rendered="#{not recibeDetail2.markEdit}"/>
+                                <p:inputText value="#{recibeDetail2.number}" rendered="#{recibeDetail2.markEdit}" style="width:100%"/>
+                            </p:column>
+
+                            <p:column style="width: 25vh;text-align: -webkit-auto;font-size: 1.8vh" filterStyle="display:none" sortBy="#{recibeDetail2.cost}" filterBy="#{recibeDetail2.cost}"  filterMatchMode="contains" headerText="السعر ">
+                                <h:outputText value="#{recibeDetail2.cost}" rendered="#{not recibeDetail2.markEdit}"/>
+                                <p:inputText value="#{recibeDetail2.cost}" rendered="#{recibeDetail2.markEdit}" style="width:100%"/>
+                            </p:column>
+
+                            <p:column style="text-align: right;font-size: 15px;border-radius: 0px" >  
+
+                                <p:commandButton  update="@form" class="scloseButton" title="#{userData.userDDs['DELETE']}" 
+                                                  action="#{proWorkOrderMB.deleteDetailRecipe()}" icon="fa fa-remove" >
+                                    <f:setPropertyActionListener value="#{recibeDetail2}" target="#{proWorkOrderMB.proWorkOrderDetailRecipeDTOSelction}" />
+                                    <p:confirm header="#{userData.userDDs['COFIGRATION']}"  icon="ui-icon-alert"  message="#{userData.userDDs['ARE_YOU_SURE']}"/>
+                                </p:commandButton>
+                            </p:column>
+                        </p:dataTable>
+                    </p:rowExpansion>
+                </p:dataTable>
+            </p:fieldset>
+
+            <div class="ui-g-12 ui-xl-12">
+                <p:commandButton  class="ssaveButton"  title="#{userData.userDDs['SAVE']}" 
+                                  action="#{proWorkOrderMB.save()}" icon="fa fa-fw fa-save" 
+                                  id="saveB">
+                </p:commandButton> 
+            </div>
+        </h:form>
+    </ui:define>
+
+</ui:composition>

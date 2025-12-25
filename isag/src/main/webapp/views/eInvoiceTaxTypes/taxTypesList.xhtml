@@ -1,0 +1,114 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                template="./../../template/template.xhtml"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:a="http://xmlns.jcp.org/jsf/passthrough"
+                xmlns="http://www.w3.org/1999/xhtml">
+    <ui:define name="content">
+        <h:form  class='formmargin' id="form" dir="#{userData.dir}">
+            
+            <p:fieldset legend="مجموعات الضرائب" >
+
+                <div >
+                    <p:messages id="curmsg" 
+                                autoUpdate="true"
+                                showDetail="true" 
+                                rendered="true" closable="true"/>   
+                </div>
+                <div>
+                    <p:dataTable 
+                        id="taxTable"
+                        draggableColumns="true"
+                        var="taxTable" 
+                        widgetVar="bTable" 
+                        rowIndexVar="index" 
+                        value="#{taxTypesListMB.taxTypeList}"     
+                        lazy="true" 
+                        rows="20"
+                        paginator="true"
+                        paginatorTemplate="{CurrentPageReport} {FirstPageLink}
+                        {PreviousPageLink} {PageLinks} {NextPageLink}
+                        {LastPageLink} {RowsPerPageDropdown}" 
+                        emptyMessage="#{userData.userDDs['EMPTY_TABLE']}"
+                        >
+
+                        <f:facet name="header" >
+                            <p:commandButton  class="saddButton" icon="fa fa-plus" title="#{userData.userDDs['ADD']}" 
+                                              id="addA"
+                                              action="#{taxTypesListMB.goToAdd()}" style="float:right"
+                                              />
+
+                            <p:blockUI block="form" trigger="addA" animate="true" >
+
+                                <p:graphicImage library="img" name="9wcA.gif" ></p:graphicImage>
+
+                            </p:blockUI> 
+
+                            <p:outputPanel  >
+                                <h:outputText value="#{userData.userDDs['SEARCH']} : "  style="font-size: large" />
+                                 <p:inputText id="globalFilter" a:autofocus="true" onkeyup="PF('bTable').filter()" style="width:150px" />
+                            </p:outputPanel>
+                        </f:facet>
+                        
+
+                        <p:column style="width:13vh;font-size:1.8vh;text-align: right;border-radius: 0px "
+                                  filterStyle="display:none"
+                                  filterBy="#{taxTable.code}"
+                                  filterMatchMode="contains" 
+                                  headerText="كود الضريبه"
+                                  sortBy="#{taxTable.code}"  
+                                  >
+                            <p:outputLabel value="#{taxTable.code}" />
+                        </p:column>
+
+                        <p:column style="width:13vh;font-size:1.8vh;text-align: right;border-radius: 0px "
+                                  filterStyle="display:none"
+                                  filterBy="#{taxTable.arabicDescription}"
+                                  filterMatchMode="contains" 
+                                  headerText="الوصف باللغه العربيه" 
+                                  sortBy="#{taxTable.arabicDescription}" >
+                            <p:outputLabel value="#{taxTable.arabicDescription}" />
+                        </p:column>
+
+                        <p:column style="width:15vh;font-size: 1.8vh;text-align: right;border-radius: 0px "
+                                  filterStyle="display:none" 
+                                  filterBy="#{taxTable.englishDescription}"
+                                  filterMatchMode="contains" 
+                                  headerText="الوصف باللغه الانجليزيه"
+                                  sortBy="#{taxTable.englishDescription}" 
+                                  >
+                            <p:outputLabel value="#{taxTable.englishDescription}" />
+                        </p:column>
+                        
+             
+
+                        <p:column style="width:10vh;font-size: 1.8vh;text-align: center;border-radius: 0px " headerText="#{userData.userDDs['TRANSACTION']}" >
+                            <p:commandButton class="seditButtons" update="@form" icon="fa fa-fw fa-edit" style="background-color: #6a6967;border-radius: 3px;" 
+                                             title="#{userData.userDDs['EDIT']}" action="#{taxTypesListMB.goToEdit()}" rendered="#{userData.userScreens['customer'].edit or userData.isAdmin}">
+                                <f:setPropertyActionListener value="#{taxTable.id}"  target="#{taxTypesListMB.taxSelected}" />
+                            </p:commandButton>
+                            <p:commandButton  class="sdeleteButtons" update="@form" 
+                                              icon="fa fa-remove" style="background-color: red;border-radius: 3px;"
+                                              title="#{userData.userDDs['DELETE']}" 
+                                              action="#{taxTypesListMB.delete}"
+                                              rendered="#{userData.userScreens['customer'].delete or userData.isAdmin}">
+                                <f:setPropertyActionListener value="#{taxTable.id}" target="#{taxTypesListMB.taxSelected}" />
+                                <p:confirm header="Confirmation" message="#{userData.userDDs['ARE_YOU_SURE']}" icon="ui-icon-alert" />
+                            </p:commandButton>
+                        </p:column>
+
+                    </p:dataTable> 
+                    <p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
+                        <p:commandButton title="#{userData.userDDs['YES']}" type="button" styleClass="ui-confirmdialog-yes" icon="ui-icon-check" />
+                        <p:commandButton title="#{userData.userDDs['NO']}" type="button" styleClass="ui-confirmdialog-no" icon="ui-icon-close" />
+                    </p:confirmDialog>
+                </div>
+            </p:fieldset>
+        </h:form>
+    </ui:define>
+</ui:composition>
+
+

@@ -1,0 +1,209 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                template="./../../template/template.xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:c="http://xmlns.jcp.org/jsp/jstl/core">
+    <ui:define name="content">
+        <h:form  id="form" dir="#{userData.dir}"  class='formmargin'>
+            <div style=" position: absolute;left: 20px"> 
+
+                <p:commandButton  style="z-index: 2;
+                                  margin-top: 12%;
+                                  color: #035c70!important; 
+                                  background-color: #223238!important;
+                                  border: 1px solid #22323a!important;
+                                  background: #22323a 50% 50% repeat-x!important;"
+                                  icon="fa fa-fw fa-home"
+                                  title="#{userData.userDDs['HOME']}"
+                                  class="smhomeButton" 
+                                  action="exit" />
+                <p:commandButton  style="z-index: 2;
+                                  margin-top: 9%!important;
+                                  color: #035c70!important; 
+                                  background-color: #223238!important;
+                                  border: 1px solid #22323a!important;
+                                  background: #22323a 50% 50% repeat-x!important;" 
+                                  class="viewButton sminimize"
+                                  icon="fa fa-window-minimize"
+                                  title="إظهار/إخفاء"/> 
+            </div>
+            <p:fieldset style=" position: relative"  legend="#{userData.userDDs['SALES_JOURNAL']}"> 
+
+
+                <div class="ui-g firstset" id="firstSegment">
+
+                    <div class="ui-g-12 ui-md-6">
+
+                        <h:panelGroup>
+                            <h:panelGroup>
+                                <p:outputLabel  style="width: 100px;margin-right: 6%;" value="#{userData.userDDs['FROM_DATE']}"/>
+                            </h:panelGroup>
+
+                            <h:panelGroup>
+                                <p:calendar pattern="dd/MM/yyyy" 
+                                            value="#{transferCostsReport.dateFrom}"
+                                            style="width:50%">
+
+                                </p:calendar>
+                            </h:panelGroup>
+                        </h:panelGroup>
+                    </div>
+                    <div class="ui-g-12 ui-md-6">
+
+
+                        <h:panelGroup>
+                            <h:panelGroup>
+                                <p:outputLabel  style="width: 100px" value="#{userData.userDDs['TO_DATE']}"/>
+                            </h:panelGroup>
+
+                            <h:panelGroup>
+                                <p:calendar pattern="dd/MM/yyyy" 
+                                            value="#{transferCostsReport.dateTo}"
+                                            style="width:50%">
+
+                                </p:calendar>
+                            </h:panelGroup>
+                        </h:panelGroup>
+                    </div>
+
+
+
+                    <div class="ui-g-12 ui-md-6">
+                        <h:panelGroup>
+                            <p:outputLabel  style="width: 100px" value="من مستودع"/>
+                        </h:panelGroup>
+
+                        <h:panelGroup>
+                            <div class="field col-12 md:col-4">
+                                <p:selectOneMenu id="group1" value="#{transferCostsReport.invInventoryDTOFrom}">
+                                    <f:selectItem itemLabel="اختر" itemValue=""/>
+                                    <f:selectItems value="#{transferCostsReport.invInventoryDTOListFrom}"/>
+                                </p:selectOneMenu>
+                            </div>
+                        </h:panelGroup>
+                    </div>
+
+                    <div class="ui-g-12 ui-md-6">
+                        <h:panelGroup>
+                            <p:outputLabel  style="width: 100px" value="الي مستودع"/>
+                        </h:panelGroup>
+
+                        <h:panelGroup>
+                            <div class="field col-12 md:col-4">
+                                <p:selectOneMenu id="group" value="#{transferCostsReport.invInventoryDTOTo}">
+                                    <f:selectItem itemLabel="اختر" itemValue=""/>
+                                    <f:selectItems value="#{transferCostsReport.invInventoryDTOListTo}"/>
+                                </p:selectOneMenu>
+                            </div>
+                        </h:panelGroup>
+                    </div>
+                </div>
+
+
+                <h:panelGrid class="col-md-12"  columns="1">
+
+                    <h:panelGroup  class="centerButtons" style="margin-top: 2%">
+
+
+                        <p:commandButton   class="searchButtons"
+                                           title="#{userData.userDDs['SEARCH']}"
+                                           action="#{transferCostsReport.search()}"
+                                           id="saveB"
+                                           value="#{userData.userDDs['SEARCH']}"
+                                           update="@form" 
+                                           style="color: #fff!important;background-color: #2196F3;margin-left: 5px;"  />
+
+                    </h:panelGroup>
+
+                </h:panelGrid>
+
+            </p:fieldset>
+
+            <p:fieldset id="reportDB"  style="margin-top: 2%">
+
+
+                <p:dataTable style="margin-top: 2%"
+                             draggableColumns="true" 
+                             var="purchaseInvoiceDetail" 
+                             widgetVar="purchaseInvoiceDetail"  
+                             rowKey="#{purchaseInvoiceDetail}"
+                             rowIndexVar="index" 
+                             value="#{transferCostsReport.invInvoiceDTOList}" 
+                             dir="rtl" 
+                             rows="20"
+                             paginator="true"
+                             emptyMessage="#{userData.userDDs['EMPTY_TABLE']}"
+                             id="purchaseInvoiceDetail">  
+                    <f:facet name="header">
+
+
+                        <p:outputPanel>
+                            <h:outputText value="#{userData.userDDs['SEARCH']} : "  style="font-size: large" />
+                            <p:inputText id="globalFilter" onkeyup="PF('purchaseInvoiceDetail').filter()" style="width:150px" />
+                        </p:outputPanel>
+
+                    </f:facet>
+
+                    <p:column style="text-align: center;font-size: 15px; width: 10%;border-radius: 0px;" headerText="#"
+
+                              filterBy="#{purchaseInvoiceDetail.serial}" 
+                              filterMatchMode="contains" 
+                              sortBy="#{purchaseInvoiceDetail.serial}"
+                              filterable="false">
+
+                        <h:outputText value="#{purchaseInvoiceDetail.serial}"  style="text-align: center;"/>
+                    </p:column>
+
+                    <p:column style="text-align: center;font-size: 15px; width: 10%;border-radius: 0px;"
+                              headerText="#{userData.userDDs['DATEE']}"
+
+                              filterBy="#{purchaseInvoiceDetail.date}" 
+                              filterMatchMode="contains" 
+                              sortBy="#{purchaseInvoiceDetail.date}"
+                              filterable="false">
+
+                        <p:outputLabel value="#{purchaseInvoiceDetail.date}">
+                            <f:convertDateTime type="date" pattern="dd-MM-yyyy"/>
+                        </p:outputLabel>
+                    </p:column>
+                    
+                         <p:column style="text-align: center;font-size: 15px; width: 10%;border-radius: 0px;" headerText="متوسط التكلفة"
+
+                                   filterBy="#{purchaseInvoiceDetail.costAvarage}" 
+                              filterMatchMode="contains" 
+                              sortBy="#{purchaseInvoiceDetail.costAvarage}"
+                              filterable="false">
+
+                        <h:outputText value="#{purchaseInvoiceDetail.costAvarage}"  style="text-align: center;"/>
+                    </p:column>
+                    
+                      <p:column style="text-align: center;font-size: 15px; width: 10%;border-radius: 0px;" headerText=" اسم المستودع من "
+
+                                filterBy="#{purchaseInvoiceDetail.invInventoryNameFrom}" 
+                              filterMatchMode="contains" 
+                              sortBy="#{purchaseInvoiceDetail.invInventoryNameFrom}"
+                              filterable="false">
+
+                        <h:outputText value="#{purchaseInvoiceDetail.invInventoryNameFrom}"  style="text-align: center;"/>
+                    </p:column>
+                    
+                      <p:column style="text-align: center;font-size: 15px; width: 10%;border-radius: 0px;" headerText="اسم المستودع الي"
+
+                                   filterBy="#{purchaseInvoiceDetail.invInventoryNameTo}" 
+                              filterMatchMode="contains" 
+                              sortBy="#{purchaseInvoiceDetail.invInventoryNameTo}"
+                              filterable="false">
+
+                        <h:outputText value="#{purchaseInvoiceDetail.invInventoryNameTo}"  style="text-align: center;"/>
+                    </p:column>
+
+                </p:dataTable>
+
+            </p:fieldset>
+        </h:form>
+    </ui:define>
+</ui:composition>

@@ -1,0 +1,133 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                template="./../../template/template.xhtml"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:a="http://xmlns.jcp.org/jsf/passthrough"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns="http://www.w3.org/1999/xhtml" >
+  <ui:define name="content">
+        <h:head>
+            <title>#{userData.userDDs['CURRENCY_MANAGEMENT']}</title>
+
+        </h:head>
+        <h:form id="form" dir="#{userData.dir}" style="margin-right: 15px">
+            <p:fieldset legend="التكاليف">
+
+                <p:dataTable 
+                    draggableColumns="true" 
+                    widgetVar="recibeTable"
+                    id="reciberencylist" rows="#{userData.rowListMasterDetails}"  
+                    rowIndexVar="index" 
+                    var="recibe" 
+                    selection="#{itemSummutionMB.invItemDTOSelected}"
+                    selectionMode="single"   rowKey="#{recibe}" 
+                    value="#{itemSummutionMB.invItemDTOList}"   paginator="true" 
+                    emptyMessage="#{userData.userDDs['EMPTY_TABLE']}" >
+
+                    <p:ajax  event="rowSelect"   listener="#{itemSummutionMB.onRowSelect}"  update="@form"/>
+
+                    <f:facet name="header">
+                        <p:outputPanel  >
+                            <h:outputText value="#{userData.userDDs['SEARCH']} : "  style="font-size: large" />
+                            <p:inputText id="globalFilter" a:autofocus="true" onkeyup="PF('recibeTable').filter()" style="width:150px" />
+                        </p:outputPanel>
+                    </f:facet>
+                    <p:column   headerText="#" style="width: 4vh;text-align: -webkit-auto;font-size: 1.8vh">
+                        <h:outputText  value="#{index+1}" style="font-size: 1.5vh"/>
+                    </p:column>
+                    <p:column style="width: 25vh;text-align: -webkit-auto;font-size: 1.8vh" filterStyle="display:none" sortBy="#{recibe.name}" filterBy="#{recibe.name}"  filterMatchMode="contains" headerText=" #{userData.userDDs['NAME']} ">
+                        <h:outputText value="#{recibe.name}" />
+                    </p:column>
+                    <p:column style="width: 25vh;text-align: -webkit-auto;font-size: 1.8vh" filterStyle="display:none" sortBy="#{recibe.code}" filterBy="#{recibe.code}"  filterMatchMode="contains" headerText=" الكود ">
+                        <h:outputText value="#{recibe.code}" />
+                    </p:column>
+
+                    <p:confirmDialog  global="true" showEffect="fade" hideEffect="fade" >
+                        <p:commandButton title="#{userData.userDDs['YES']}" type="button" class="ui-confirmdialog-yes" icon="ui-icon-check" />
+                        <p:commandButton  title="#{userData.userDDs['NO']}" type="button" class="ui-confirmdialog-no" icon="ui-icon-close" />
+                    </p:confirmDialog>
+                </p:dataTable>
+            </p:fieldset>
+            <p:fieldset legend="تفاصيل التكاليف" style="margin-bottom:20px">
+                <p:dataTable 
+                    draggableColumns="true" 
+                    var="recibeDetail" 
+                    widgetVar="recibeDetail"  
+                    rowIndexVar="index" 
+                    value="#{itemSummutionMB.invDetailDTOList}"
+                    rows="#{userData.rowListCount}" 
+                    paginator="true" 
+                    selection="#{itemSummutionMB.invDetailDTOSelected}"
+                    selectionMode="single"
+                    rowKey="#{recibeDetail}"
+                    emptyMessage="#{userData.userDDs['EMPTY_TABLE']}"
+                    id="recibeDetail">
+                    <f:facet name="header">
+                        <p:commandButton update="recibeDetail"  class="saddButton" style="float:right" icon="fa fa-plus" title="#{userData.userDDs['ADD']}" 
+                                         action="#{itemSummutionMB.addRecibeDetail()}" 
+                                         />
+                        <p:outputPanel  >
+                            <h:outputText value="#{userData.userDDs['SEARCH']} : "  style="font-size: large" />
+                            <p:inputText id="globalFilter" a:autofocus="true" onkeyup="PF('recibeDetail').filter()" style="width:150px" />
+                        </p:outputPanel>
+                    </f:facet>
+                    <p:column   headerText="#" style="width: 4vh;text-align: -webkit-auto;font-size: 1.8vh">
+                        <h:outputText  value="#{recibeDetail.serial}" style="font-size: 1.5vh"/>
+                    </p:column>
+                    <p:column class="col-width" style="width: 30vh;text-align: -webkit-auto;border-radius: 0px;font-size: 10px;" id="itemName" headerText="#{userData.userDDs['ITEM']}" 
+                              filterBy="#{recibeDetail.itemsBarcodesDetail}" 
+                              filterMatchMode="contains" 
+                              sortBy="#{recibeDetail.itemsBarcodesDetail}"
+                              filterable="false">
+                        <p:outputLabel value="#{recibeDetail.itemsBarcodesDetail}" 
+                                       rendered="#{recibeDetail.id ne null}" />
+                        <p:autoComplete id="invItemNameIn"  
+                                        style="width:100%" rendered="#{recibeDetail.id eq null}"
+                                        converter="#{itemSummutionMB.itemsBarcodesDetailsViewConverter}"
+                                        value="#{recibeDetail.itemsBarcodesDetail}"
+                                        maxResults="20"
+                                        var="item"
+                                        itemLabel="#{item}" 
+                                        itemValue="#{item}" 
+                                        forceSelection="true" 
+                                        completeMethod="#{itemSummutionMB.completeItemsBarcodesDetailsView}" >
+                        </p:autoComplete>            
+                    </p:column>
+
+                    <p:column class="col-width" style="width: 13vh;text-align: -webkit-auto;border-radius: 0px" id="Unit"
+                              headerText="#{userData.userDDs['UNIT_NUMBER']}">
+                        <p:inputText id="unitvalue" readonly="true" 
+                                     disabled="true"
+                                     value="#{recibeDetail.itemsBarcodesDetail.unitName}" style="width: 95%" />  
+
+                    </p:column>
+
+                    <p:column style="width: 25vh;text-align: -webkit-auto;font-size: 1.8vh" filterStyle="display:none" sortBy="#{recibeDetail.number}" filterBy="#{recibeDetail.number}"  filterMatchMode="contains" headerText="العدد ">
+                        <p:inputText value="#{recibeDetail.number}"  style="width:100%"/>
+                    </p:column>
+                    
+                    
+                    <p:column style="text-align: right;font-size: 15px;border-radius: 0px" >  
+                        <p:commandButton  class="ssaveButton"  title="#{userData.userDDs['SAVE']}" 
+                                          action="#{itemSummutionMB.save()}" icon="fa fa-fw fa-save" 
+                                          id="saveB">
+                            <f:setPropertyActionListener value="#{recibeDetail}" target="#{itemSummutionMB.invDetailDTOSelected}" />
+                        </p:commandButton>          
+                        <p:commandButton  update="@form" class="scloseButton" title="#{userData.userDDs['DELETE']}" 
+                                          action="#{itemSummutionMB.delete()}" icon="fa fa-remove" >
+                            <f:setPropertyActionListener value="#{recibeDetail}" target="#{itemSummutionMB.invDetailDTOSelected}" />
+                            <p:confirm header="#{userData.userDDs['COFIGRATION']}"  icon="ui-icon-alert"  message="#{userData.userDDs['ARE_YOU_SURE']}"/>
+                        </p:commandButton>
+                    </p:column>
+                </p:dataTable>
+                <p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
+                    <p:commandButton title="#{userData.userDDs['YES']}" type="button" class="ui-confirmdialog-yes" icon="ui-icon-check" />
+                    <p:commandButton title="#{userData.userDDs['NO']}" type="button" class="ui-confirmdialog-no" icon="ui-icon-close" />
+                </p:confirmDialog>
+            </p:fieldset>
+        </h:form>
+    </ui:define>
+
+</ui:composition>

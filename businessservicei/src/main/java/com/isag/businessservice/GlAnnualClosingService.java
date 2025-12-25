@@ -1,0 +1,26 @@
+/*
+ * To change this license header, choose License Headers in Project Properties.
+ * To change this template file, choose Tools | Templates
+ * and open the template in the editor.
+ */
+package com.isag.businessservice;
+
+import com.isag.entity.GlAnnualClosing;
+import com.isag.entity.IsagUser;
+import java.util.List;
+import javax.ejb.Remote;
+
+/**
+ *
+ * @author ahmed
+ */
+@Remote
+public interface GlAnnualClosingService {
+
+    public List<GlAnnualClosing> findGlAnnualClosingListByBranch(Integer branchId, Integer glYearId);
+
+    public void updateGlAnuualList(List<GlAnnualClosing> glAnnualClosingsUpdated, List<GlAnnualClosing> glAnnualClosingsDeleted);
+
+    public Object executeClosing(Object closingData, IsagUser user);
+
+}

@@ -1,0 +1,1205 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:p="http://primefaces.org/ui"
+                template="/template/template.xhtml">
+    <h:outputStylesheet name="primeicons/primeicons.css" library="primefaces"/>
+    <ui:define name="title">Dashboard</ui:define>
+
+    <ui:define name="head">
+
+    </ui:define>
+
+    <ui:define name="content" >
+        <h:form class="topp2" >
+            <style>
+                @media (max-width: 640px) {
+                    .new-dashboard {
+                        background-color: #fff !important;
+                        float: right;
+                        margin-top: 23% !important;
+                    }
+                    .amr {
+                        width: 100% !important;
+                        margin-top: 5%;
+                        display: block !important;
+                        position: relative !important;
+                        right: 0 !important;
+                    }
+                    .topp {
+                        padding: 10px !important;
+                        margin-right: 0% !important;
+                    }
+                    .searchBar {
+                        margin: 0% -5% 0% -20% !important;
+                        position: fixed;
+                        height: 45px !important;
+                        box-sizing: border-box;
+                        z-index: 999997;
+                        width: 100%;
+                        background-color: #fff;
+                    }
+                    .topp2 {
+                        margin-top: -10% !important;
+                        margin-right: 13% !important;
+                        width: 100%;
+                    }
+                    .topp3 {
+                        width: 20% !important;
+                        margin-right: 0% !important;
+                    }
+                    .topp4 {
+                        width: 17% !important;
+                    }
+                    span.ui-button-icon-left.ui-icon.ui-c.fa.fa-plus {
+                        display: none;
+                    }
+                    ul.ui-tabs-nav.ui-helper-reset.ui-widget-header.ui-corner-all {
+                        margin-top: 14%;
+                        z-index: 999998;
+                        background-color: #fff;
+                        height: 125px;
+                        position: fixed;
+                        width: 100% !important;
+                        border-radius: 0;
+                    }
+                    .ui-g-12.ui-g-nopad {
+                        margin-top: 45% !important;
+                    }
+                }
+            </style>
+
+            <div class="new-dashboard" style="float: left;;margin-top: 4%;background-color: #ece7eb;">
+                <div class='searchBar' style='padding: 0px;margin: 1% 3% 1% 2%;height: 80px;'>
+      
+                    <div class="topp" style='display: inline-block;padding: 20px; background-color: #906bb0;font-size: 20px;color: #fff;margin-top: -1%;margin-right: -3%;'>
+                        <p:outputLabel value="#{userData.userDDs['control_Board']}"/>
+                    </div>
+                    
+                    <p:commandButton icon="fa fa-plus" value="#{userData.userDDs['Create_An_Invoice']}" 
+                                     class="saddButton"
+                                     action="#{dashboardMB.goToAdd()}" 
+                                     style="margin-right:3%;margin-left:5%;margin-bottom:5%;background-color: #6c4886;width: 12%;"
+                                     update="master"/>
+
+                    <p:selectOneMenu  class="topp3" style="width: 15%;margin-right: 5%;margin-left:5%;margin-bottom: 5px;" id="master" value="#{dashboardMB.invType}"  >
+                        <f:selectItem   itemLabel="#{userData.userDDs['SALES']}" itemValue="0" rendered="#{userData.userScreens['invsalesinvoice_1'].view or userData.isAdmin}"/>
+                        <f:selectItem   itemLabel="#{userData.userDDs['SALES_RETU_REP']}" itemValue="1" rendered="#{userData.userScreens['invreturnsales_1'].view or userData.isAdmin}"/>
+                        <f:selectItem   itemLabel="#{userData.userDDs['PURCHASES']}" itemValue="2" rendered="#{userData.userScreens['invpurchaseinvoice_1'].view or userData.isAdmin}"/>                                  
+                        <f:selectItem   itemLabel="#{userData.userDDs['RETURN_PURCH']}" itemValue="3" rendered="#{userData.userScreens['invreturnpurchase_1'].view or userData.isAdmin}"/>                                  
+                        <f:selectItem   itemLabel="#{userData.userDDs['PAYMENTS']}" itemValue="4" rendered="#{ userData.userScreens['settlementdeed'].view or userData.isAdmin}"/>  
+                        <f:selectItem   itemLabel="#{userData.userDDs['RECEIPTS']}" itemValue="5" rendered="#{userData.userScreens['notesreceivables'].view or userData.isAdmin}"/>                                  
+                        <f:selectItem   itemLabel="#{userData.userDDs['TRANSFERS']}" itemValue="6" rendered="#{userData.userScreens['glBankTransaction'].view or userData.isAdmin}"/>                                  
+                        <f:selectItem   itemLabel="#{userData.userDDs['GYM']}"  itemValue="7"  rendered="#{userData.userScreens['gmitemsymbol'].view 
+                                                                                      or userData.userScreens['gmsubscriptions'].view 
+                                                                                      or userData.userScreens['gmsubscriptionstatue'].view 
+                                                                                      or userData.isAdmin}"/>                                  
+                    </p:selectOneMenu>
+                    
+                    
+
+                    <p:inputText class="topp4" style="width: 13% " id="ad1"   value="#{dashboardMB.serial}" placeholder="#{userData.userDDs['SEARCH_BY_INVOICE_NUMBER']}"  />
+
+                    <p:commandButton 
+                        class="smsearchButtons"
+                        icon="fa fa-fw fa-search-plus"
+                        style="background-color: #3851a5;border-radius: 0; margin-right: 1%;margin-left: 1%;"
+                        title="#{userData.userDDs['VIEW']}"
+                        action="#{dashboardMB.goToEdit()}" 
+                        />
+                    
+                    
+
+                </div>
+
+
+                <div class="tabs10" style="float: right; width: 100%;margin-top: -3%;">
+                    <p:tabView style="height: 420px;">
+                        <p:ajax event="tabChange" listener="#{dashboardMB.onTabChange}" update="@form" />
+                        <p:tab title="#{userData.userDDs['SALES']}" rendered="#{userData.userScreens['invsalesinvoice_1'].view or userData.isAdmin}">
+
+
+
+                            <div   class="ui-g-12 ui-g-nopad" style='padding: 2% 3% 1% 2%; margin-top: -2%;'>
+                                <div class="ui-g">
+
+                                    <div class="ui-g-12 ui-md-4" style="width: 100%;">
+                                        <div class="amr" style="display: inline-block;width: 20%; position: absolute;">
+                                            <h:panelGroup>
+                                                <div style="padding: 20px 5px 20px 5px;
+                                                     background-color: #8f6cb0;
+                                                     text-align: center;
+                                                     color: #fff;
+                                                     font-weight: 600;
+                                                     font-size: 17px;">
+                                                    <p:outputLabel value="#{userData.userDDs['Daily_Sales_Volume']}" /></div>
+                                                <div style="text-align: center;padding: 25px;background-color: #ece7eb;border-radius: 0; height: 130px;">
+                                                    <p:outputLabel  value="#{dashboardMB.totalNetSalesByDay}" />
+                                                </div>
+
+                                            </h:panelGroup>
+                                        </div>
+                                        <div class="amr" style="display: inline-block;width: 20%;right: 27%; position: absolute;">
+                                            <h:panelGroup>
+                                                <div style="padding: 20px 5px 20px 5px;
+                                                     background-color: #54724e;
+                                                     text-align: center;
+                                                     color: #fff;
+                                                     font-weight: 600;
+                                                     font-size: 17px;">
+                                                    <p:outputLabel value="#{userData.userDDs['Number_Of_Daily_Sales_Invoices']}" /></div>
+                                                <div style="text-align: center;padding: 25px;background-color: #ece7eb;border-radius: 0; height: 130px;">
+                                                    <p:outputLabel  value="#{dashboardMB.netSalesNumberByDay}" />
+                                                </div>
+
+                                            </h:panelGroup>
+                                        </div>
+                                        <div class="amr" style="display: inline-block;width: 20%;right: 50%; position: absolute;">
+                                            <h:panelGroup>
+                                                <div style="padding: 20px 5px 20px 5px;
+                                                     background-color: #3b50a1;
+                                                     text-align: center;
+                                                     color: #fff;
+                                                     font-weight: 600;
+                                                     font-size: 17px;">
+                                                    <p:outputLabel value="#{userData.userDDs['Monthly_Sales_Volume']}" /></div>
+                                                <div style="text-align: center;padding: 25px;background-color: #ece7eb;border-radius: 0; height: 130px;">
+                                                    <p:outputLabel  value="#{dashboardMB.totalNetSalesByMonth}" />
+                                                </div>
+
+                                            </h:panelGroup>
+                                        </div>
+                                        <div class="amr" style="display: inline-block;width: 20%;right: 73%; position: absolute;">
+                                            <h:panelGroup>
+                                                <div style="padding: 20px 5px 20px 5px;
+                                                     background-color: #be2424;
+                                                     text-align: center;
+                                                     color: #fff;
+                                                     font-weight: 600;
+                                                     font-size: 17px;">
+                                                    <p:outputLabel value="#{userData.userDDs['Number_Of_Monthly_Sales_Invoices']}" /></div>
+                                                <div style="text-align: center;padding: 25px;background-color: #ece7eb;border-radius: 0; height: 130px;">
+                                                    <p:outputLabel  value="#{dashboardMB.netSalesNumberByMonth}" />
+                                                </div>
+
+                                            </h:panelGroup>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </p:tab>
+                        <p:tab title="#{userData.userDDs['SALES_RETU_REP']}" rendered="#{userData.userScreens['invreturnsales_1'].view or userData.isAdmin}">
+                            <p class="p-m-0">
+                                <div   class="ui-g-12 ui-g-nopad" style='padding: 2% 3% 1% 2%; margin-top: -2%;'>
+                                    <div class="ui-g">
+
+                                        <div class="ui-g-12 ui-md-4" style="width: 100%;">
+                                            <div class="amr" style="display: inline-block;width: 20%;position: absolute;">
+                                                <h:panelGroup>
+                                                    <div style="padding: 20px 5px 20px 5px;
+                                                         background-color: #8f6cb0;
+                                                         text-align: center;
+                                                         color: #fff;
+                                                         font-weight: 600;
+                                                         font-size: 17px;">
+                                                        <p:outputLabel value= "#{userData.userDDs['Daily_Sales_Return']}" /></div>
+                                                    <div style="text-align: center;padding: 25px;background-color: #ece7eb;border-radius: 0; height: 130px;">
+                                                        <p:outputLabel  value="#{dashboardMB.totalNetReturbSalesByDay}" />
+                                                    </div>
+
+                                                </h:panelGroup>
+                                            </div>
+                                            <div class="amr" style="display: inline-block;width: 20%;right: 27%; position: absolute;">
+                                                <h:panelGroup>
+                                                    <div style="padding: 20px 5px 20px 5px;
+                                                         background-color: #54724e;
+                                                         text-align: center;
+                                                         color: #fff;
+                                                         font-weight: 600;
+                                                         font-size: 17px;">
+                                                        <p:outputLabel value= "#{userData.userDDs['Number_Of_Daily_Sales_Return_Invoices']}" /></div>
+                                                    <div style="text-align: center;padding: 25px;background-color: #ece7eb;border-radius: 0; height: 130px;">
+                                                        <p:outputLabel  value="#{dashboardMB.netReturbSalesNumberByDay}" />
+                                                    </div>
+
+                                                </h:panelGroup>
+                                            </div>
+                                            <div class="amr" style="display: inline-block;width: 20%;right: 50%; position: absolute;">
+                                                <h:panelGroup>
+                                                    <div style="padding: 20px 5px 20px 5px;
+                                                         background-color: #3b50a1;
+                                                         text-align: center;
+                                                         color: #fff;
+                                                         font-weight: 600;
+                                                         font-size: 17px;">
+                                                        
+                                                        <p:outputLabel  value="#{userData.userDDs['Monthly_Sales_Turnover']}" /></div>
+                                                    <div style="text-align: center;padding: 25px;background-color: #ece7eb;border-radius: 0; height: 130px;">
+                                                        <p:outputLabel  value="#{dashboardMB.totalNetReturbSalesByMonth}" />
+                                                    </div>
+
+                                                </h:panelGroup>
+                                            </div>
+                                            <div class="amr" style="display: inline-block;width: 20%;right: 73%; position: absolute;">
+                                                <h:panelGroup>
+                                                    <div style="padding: 20px 5px 20px 5px;
+                                                         background-color: #be2424;
+                                                         text-align: center;
+                                                         color: #fff;
+                                                         font-weight: 600;
+                                                         font-size: 17px;">
+                                                        
+                                                        <p:outputLabel  value="#{userData.userDDs['Number_Of monthly_Sales_Return_Invoices']}"  /></div>
+                                                    <div style="text-align: center;padding: 25px;background-color: #ece7eb;border-radius: 0; height: 130px;">
+                                                        <p:outputLabel  value="#{dashboardMB.netReturbSalesNumberByMonth}" />
+                                                    </div>
+
+                                                </h:panelGroup>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </p>
+                        </p:tab>
+                        <p:tab title= "#{userData.userDDs['PURCHASES']}" rendered="#{userData.userScreens['invpurchaseinvoice_1'].view or userData.isAdmin}">
+                            <p class="p-m-0">
+                                <div   class="ui-g-12 ui-g-nopad" style='padding: 2% 3% 1% 2%; margin-top: -2%;'>
+                                    <div class="ui-g">
+
+                                        <div class="ui-g-12 ui-md-4" style="width: 100%;">
+                                            <div class="amr" style="display: inline-block;width: 20%;position: absolute;">
+                                                <h:panelGroup>
+                                                    <div style="padding: 20px 5px 20px 5px;
+                                                         background-color: #8f6cb0;
+                                                         text-align: center;
+                                                         color: #fff;
+                                                         font-weight: 600;
+                                                         font-size: 17px;">
+                                                        <p:outputLabel value= "#{userData.userDDs['Daily_Purchase_Volume']}" /></div>
+                                                    <div style="text-align: center;padding: 25px;background-color: #ece7eb;border-radius: 0; height: 130px;">
+                                                        <p:outputLabel  value="#{dashboardMB.totalNetPurchaseByDate}" />
+                                                    </div>
+
+                                                </h:panelGroup>
+                                            </div>
+                                            <div class="amr" style="display: inline-block;width: 20%;right: 27%; position: absolute;">
+                                                <h:panelGroup>
+                                                    <div style="padding: 20px 5px 20px 5px;
+                                                         background-color: #54724e;
+                                                         text-align: center;
+                                                         color: #fff;
+                                                         font-weight: 600;
+                                                         font-size: 17px;">
+                                                        
+                                                        <p:outputLabel value= "#{userData.userDDs['The_Number_Of_Daily_Purchase_Invoices']}"  /></div>
+                                                    <div style="text-align: center;padding: 25px;background-color: #ece7eb;border-radius: 0; height: 130px;">
+                                                        <p:outputLabel  value="#{dashboardMB.netPurchaseNumberByDate}" />
+                                                    </div>
+
+                                                </h:panelGroup>
+                                            </div>
+                                            <div class="amr" style="display: inline-block;width: 20%;right: 50%; position: absolute;">
+                                                <h:panelGroup>
+                                                    <div style="padding: 20px 5px 20px 5px;
+                                                         background-color: #3b50a1;
+                                                         text-align: center;
+                                                         color: #fff;
+                                                         font-weight: 600;
+                                                         font-size: 17px;">
+                                                        <p:outputLabel value= "#{userData.userDDs['Monthly_Purchase_Volume']}" /></div>
+                                                    <div style="text-align: center;padding: 25px;background-color: #ece7eb;border-radius: 0; height: 130px;">
+                                                        <p:outputLabel  value="#{dashboardMB.totalNetPurchaseByMonth}" />
+                                                    </div>
+
+                                                </h:panelGroup>
+                                            </div>
+                                            <div class="amr" style="display: inline-block;width: 20%;right: 73%; position: absolute;">
+                                                <h:panelGroup>
+                                                    <div style="padding: 20px 5px 20px 5px;
+                                                         background-color: #be2424;
+                                                         text-align: center;
+                                                         color: #fff;
+                                                         font-weight: 600;
+                                                         font-size: 17px;">
+                                                        
+                                                        <p:outputLabel value="#{userData.userDDs['Monthly number of purchase invoices']}" /></div>
+                                                    <div style="text-align: center;padding: 25px;background-color: #ece7eb;border-radius: 0; height: 130px;">
+                                                        <p:outputLabel  value="#{dashboardMB.netPurchaseNumberByMonth}" />
+                                                    </div>
+
+                                                </h:panelGroup>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </p>
+                        </p:tab>
+                        <p:tab title="#{userData.userDDs['RETURN_PURCH']}" rendered="#{userData.userScreens['invreturnpurchase_1'].view or userData.isAdmin}">
+                            <p class="p-m-0">
+                                <div   class="ui-g-12 ui-g-nopad" style='padding: 2% 3% 1% 2%; margin-top: -2%;'>
+                                    <div class="ui-g">
+
+                                        <div class="ui-g-12 ui-md-4" style="width: 100%;">
+                                            <div class="amr" style="display: inline-block;width: 20%;position: absolute;">
+                                                <h:panelGroup>
+                                                    <div style="padding: 20px 5px 20px 5px;
+                                                         background-color: #8f6cb0;
+                                                         text-align: center;
+                                                         color: #fff;
+                                                         font-weight: 600;
+                                                         font-size: 17px;">
+                                                        <p:outputLabel value="#{userData.userDDs['Daily_Purchase_Return']}" /></div>
+                                                    <div style="text-align: center;padding: 25px;background-color: #ece7eb;border-radius: 0; height: 130px;">
+                                                        <p:outputLabel  value="#{dashboardMB.totalNetReturnPurchaseByDate}" />
+                                                    </div>
+
+                                                </h:panelGroup>
+                                            </div>
+                                            <div class="amr" style="display: inline-block; width: 20%; position: absolute; right: 27%;">
+                                                <h:panelGroup>
+                                                    <div style="padding: 20px 5px 20px 5px;
+                                                         background-color: #54724e;
+                                                         text-align: center;
+                                                         color: #fff;
+                                                         font-weight: 600;
+                                                         font-size: 17px;">
+                                                        <p:outputLabel  value="#{userData.userDDs['Number_Of_Daily_Purchase_Return_Invoices']}" /></div>
+                                                    <div style="text-align: center;padding: 25px;background-color: #ece7eb;border-radius: 0; height: 130px;">
+                                                        <p:outputLabel  value="#{dashboardMB.netReturnPurchaseNumberByDate}" />
+                                                    </div>
+
+                                                </h:panelGroup>
+                                            </div>
+                                            <div class="amr" style="display: inline-block;width: 20%; position: absolute; right: 50%;">
+                                                <h:panelGroup>
+                                                    <div style="padding: 20px 5px 20px 5px;
+                                                         background-color: #3b50a1;
+                                                         text-align: center;
+                                                         color: #fff;
+                                                         font-weight: 600;
+                                                         font-size: 17px;">
+                                                        
+                                                        <p:outputLabel value="#{userData.userDDs['Monthly_Return_On_Purchases']}" /></div>
+                                                    <div style="text-align: center;padding: 25px;background-color: #ece7eb;border-radius: 0; height: 130px;">
+                                                        <p:outputLabel  value="#{dashboardMB.totalNetReturnPurchaseByMonth}" />
+                                                    </div>
+
+                                                </h:panelGroup>
+                                            </div>
+                                            <div class="amr" style="display: inline-block;width: 20%; position: absolute; right: 73%;">
+                                                <h:panelGroup>
+                                                    <div style="padding: 20px 5px 20px 5px;
+                                                         background-color: #be2424;
+                                                         text-align: center;
+                                                         color: #fff;
+                                                         font-weight: 600;
+                                                         font-size: 17px;">
+                                                        <p:outputLabel   value="#{userData.userDDs['Number_Of_Monthly_Purchase_Return_Invoices']}" /></div>
+                                                    <div style="text-align: center;padding: 25px;background-color: #ece7eb;border-radius: 0; height: 130px;">
+                                                        <p:outputLabel  value="#{dashboardMB.netReturnPurchaseNumberByMonth}" />
+                                                    </div>
+
+                                                </h:panelGroup>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </p>
+                        </p:tab>
+                        <p:tab title="#{userData.userDDs['SUPPLIERS']}" rendered="#{userData.userScreens['supplier'].view  or userData.isAdmin}">
+                            <p class="p-m-0">
+                                <div   class="ui-g-12 ui-g-nopad" style='padding: 2% 3% 1% 2%; margin-top: -2%;'>
+                                    <div class="ui-g">
+
+                                        <div class="ui-g-12 ui-md-4" style="width: 100%;">
+                                            <div class="amr" style="display: inline-block;width: 20%; position: absolute;">
+                                                <h:panelGroup>
+                                                    <div style="padding: 20px 5px 20px 5px;
+                                                         background-color: #8f6cb0;
+                                                         text-align: center;
+                                                         color: #fff;
+                                                         font-weight: 600;
+                                                         font-size: 17px;">
+                                                        <p:outputLabel value="#{userData.userDDs['The_Number_Of_Suppliers']}"  /></div>
+                                                    <div style="text-align: center;padding: 25px;background-color: #ece7eb;border-radius: 0; height: 130px;">
+                                                        <p:outputLabel  value="#{dashboardMB.supplierNum}" />
+                                                    </div>
+
+                                                </h:panelGroup>
+                                            </div>
+                                            <div class="amr" style="display: inline-block;width: 20%; position: absolute; right: 27%;">
+                                                <h:panelGroup>
+                                                    <div style="padding: 20px 5px 20px 5px;
+                                                         background-color: #54724e;
+                                                         text-align: center;
+                                                         color: #fff;
+                                                         font-weight: 600;
+                                                         font-size: 17px;">
+                                                        <p:outputLabel value="#{userData.userDDs['Total_Daily_Supplier_Invoices']}" /></div>
+                                                    <div style="text-align: center;padding: 25px;background-color: #ece7eb;border-radius: 0; height: 130px;">
+                                                        <p:outputLabel  value="#{dashboardMB.invoiceNumsupplierByDate}" />
+                                                    </div>
+
+                                                </h:panelGroup>
+                                            </div>
+                                            <div class="amr" style="display: inline-block;width: 20%; position: absolute; right: 50%;">
+                                                <h:panelGroup>
+                                                    <div style="padding: 20px 5px 20px 5px;
+                                                         background-color: #3b50a1;
+                                                         text-align: center;
+                                                         color: #fff;
+                                                         font-weight: 600;
+                                                         font-size: 17px;">
+                                                       
+                                                        <p:outputLabel  value="#{userData.userDDs['Total_Monthly_Supplier_Invoices']}" /></div>
+                                                    <div style="text-align: center;padding: 25px;background-color: #ece7eb;border-radius: 0; height: 130px">
+                                                        <p:outputLabel  value="#{dashboardMB.invoiceNumsupplierByMonth}" />
+                                                    </div>
+
+                                                </h:panelGroup>
+                                            </div>
+                                            <div class="amr" style="display: inline-block;width: 20%; position: absolute; right: 73%;">
+                                                <h:panelGroup>
+                                                    <div style="padding: 20px 5px 20px 5px;
+                                                         background-color: #be2424;
+                                                         text-align: center;
+                                                         color: #fff;
+                                                         font-weight: 600;
+                                                         font-size: 17px;">
+                                                        
+                                                        <p:outputLabel  value="#{userData.userDDs['total_Supplier_Balance']}" /></div>
+                                                    <div style="text-align: center;padding: 25px;background-color: #ece7eb;border-radius: 0; height: 130px;">
+                                                        <p:outputLabel  value="#{dashboardMB.totalNetSuppliers}" />
+                                                    </div>
+
+                                                </h:panelGroup>
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                </div>
+                            </p>
+                        </p:tab>
+                        <p:tab title="#{userData.userDDs['CUSTOMERS']}"  rendered="#{ userData.userScreens['customer'].view  or userData.isAdmin}">
+                            <p class="p-m-0">
+                                <div   class="ui-g-12 ui-g-nopad" style='padding: 2% 3% 1% 2%; margin-top: -2%;'>
+                                    <div class="ui-g">
+
+                                        <div class="ui-g-12 ui-md-4" style="width: 100%;">
+                                            <div class="amr" style="display: inline-block;width: 20%; position: absolute;">
+                                                <h:panelGroup>
+                                                    <div style="padding: 20px 5px 20px 5px;
+                                                         background-color: #8f6cb0;
+                                                         text-align: center;
+                                                         color: #fff;
+                                                         font-weight: 600;
+                                                         font-size: 17px;">
+                                                        <p:outputLabel value="#{userData.userDDs['Number_Of_customers']} " /></div>
+                                                    <div style="text-align: center;padding: 25px;background-color: #ece7eb;border-radius: 0; height: 130px;">
+                                                        <p:outputLabel  value="#{dashboardMB.customerNum}" />
+                                                    </div>
+
+                                                </h:panelGroup>
+                                            </div>
+                                            <div class="amr" style="display: inline-block;width: 20%; position: absolute; right: 27%;">
+                                                <h:panelGroup>
+                                                    <div style="padding: 20px 5px 20px 5px;
+                                                         background-color: #54724e;
+                                                         text-align: center;
+                                                         color: #fff;
+                                                         font-weight: 600;
+                                                         font-size: 17px;">
+                                                        
+                                                        <p:outputLabel value="#{userData.userDDs['Total_Daily_Customer_Bills']} " /></div>
+                                                    <div style="text-align: center;padding: 25px;background-color: #ece7eb;border-radius: 0; height: 130px;">
+                                                        <p:outputLabel  value="#{dashboardMB.invoiceNumcustomerByDate}" />
+                                                    </div>
+
+                                                </h:panelGroup>
+                                            </div>
+                                            <div class="amr" style="display: inline-block;width: 20%; position: absolute; right: 50%;">
+                                                <h:panelGroup>
+                                                    <div style="padding: 20px 5px 20px 5px;
+                                                         background-color: #3b50a1;
+                                                         text-align: center;
+                                                         color: #fff;
+                                                         font-weight: 600;
+                                                         font-size: 17px;">
+                                                        <p:outputLabel  value="#{userData.userDDs['Total_Monthly_Customer_Bills']} " /></div>
+                                                    <div style="text-align: center;padding: 25px;background-color: #ece7eb;border-radius: 0; height: 130px;">
+                                                        <p:outputLabel  value="#{dashboardMB.invoiceNumcustomerByMonth}" />
+                                                    </div>
+
+                                                </h:panelGroup>
+                                            </div>
+                                            <div class="amr" style="display: inline-block;width: 20%; position: absolute; right: 73%;">
+                                                <h:panelGroup>
+                                                    <div style="padding: 20px 5px 20px 5px;
+                                                         background-color: #be2424;
+                                                         text-align: center;
+                                                         color: #fff;
+                                                         font-weight: 600;
+                                                         font-size: 17px;">
+                                                       
+                                                        <p:outputLabel   value="#{userData.userDDs['Total customer balance']} " /></div>
+                                                    <div style="text-align: center;padding: 25px;background-color: #ece7eb;border-radius: 0; height: 130px;">
+                                                        <p:outputLabel  value="#{dashboardMB.totalNetCustomers}" />
+                                                    </div>
+
+                                                </h:panelGroup>
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                </div>
+                            </p>
+                        </p:tab>
+                        <p:tab title="#{userData.userDDs['DEPOSITORY']} ">
+                            <p class="p-m-0">
+                                <div   class="ui-g-12 ui-g-nopad" style='padding: 2% 3% 1% 2%; margin-top: -2%;'>
+                                    <div class="ui-g">
+
+                                        <div class="ui-g-12 ui-md-4" style="width: 100%;">
+                                            <div class="amr" style="display: inline-block;width: 20%; position: absolute;">
+                                                <h:panelGroup>
+                                                    <div style="padding: 20px 5px 20px 5px;
+                                                         background-color: #8f6cb0;
+                                                         text-align: center;
+                                                         color: #fff;
+                                                         font-weight: 600;
+                                                         font-size: 17px;">
+                                                       
+                                                        <p:outputLabel value= "#{userData.userDDs['Number_Of_Items_In_Stock']} " /></div>
+                                                    <div style="text-align: center;padding: 25px;background-color: #ece7eb;border-radius: 0; height: 130px;">
+                                                        <p:outputLabel  value="2500" />
+                                                    </div>
+
+                                                </h:panelGroup>
+                                            </div>
+                                            <div class="amr" style="display: inline-block;width: 20%; position: absolute; right: 27%;">
+                                                <h:panelGroup>
+                                                    <div style="padding: 20px 5px 20px 5px;
+                                                         background-color: #54724e;
+                                                         text-align: center;
+                                                         color: #fff;
+                                                         font-weight: 600;
+                                                         font-size: 17px;">
+                                                        
+                                                        <p:outputLabel value= "#{userData.userDDs['total_Cost_Of_Merchandise']} " /></div>
+                                                    <div style="text-align: center;padding: 25px;background-color: #ece7eb;border-radius: 0; height: 130px;">
+                                                        <p:outputLabel  value="2500" />
+                                                    </div>
+
+                                                </h:panelGroup>
+                                            </div>
+                                            <div class="amr" style="display: inline-block;width: 20%; position: absolute; right: 50%;">
+                                                <h:panelGroup>
+                                                    <div style="padding: 20px 5px 20px 5px;
+                                                         background-color: #3b50a1;
+                                                         text-align: center;
+                                                         color: #fff;
+                                                         font-weight: 600;
+                                                         font-size: 17px;">
+                                                        <p:outputLabel value= "#{userData.userDDs['The_Number_Of_Items_That_Have_a_Deficit']} "/>
+                                                    </div>
+                                                    <div style="text-align: center;padding: 25px;background-color: #ece7eb;border-radius: 0; height: 130px;">
+                                                        <p:outputLabel  value="2500" />
+                                                    </div>
+
+                                                </h:panelGroup>
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                </div>
+                            </p>
+                        </p:tab>
+           
+                        <p:tab title= "#{userData.userDDs['RECEIPTS']} " rendered="#{userData.userScreens['notesreceivables'].view or userData.isAdmin}">
+                            <p class="p-m-0">
+                                <div   class="ui-g-12 ui-g-nopad" style='padding: 2% 3% 1% 2%; margin-top: -2%;'>
+                                    <div class="ui-g">
+
+                                        <div class="ui-g-12 ui-md-4" style="width: 100%;">
+                                            <div class="amr" style="display: inline-block;width: 21%; position: absolute;">
+                                                <h:panelGroup>
+                                                    <div style="padding: 20px 5px 20px 5px;
+                                                         background-color: #8f6cb0;
+                                                         text-align: center;
+                                                         color: #fff;
+                                                         font-weight: 600;
+                                                         font-size: 17px;">
+                                                       
+                                                        <p:outputLabel value= "#{userData.userDDs['Todays_Total _Receipts']} " /></div>
+                                                    <p:dataTable  id="table2"
+                                                                  style="margin-top: 0px"
+                                                                  widgetVar="postRestrict" 
+                                                                  var="table2" 
+                                                                  rows="6"  
+                                                                  value="#{dashboardMB.cashByDateList}"                    
+                                                                  paginator="true" 
+                                                                  rowIndexVar="index" 
+                                                                  emptyMessage="#{userData.userDDs['EMPTY_TABLE']}" >
+                                                        <p:column headerText="#" style="width: 2%;font-size: 15px;text-align: -webkit-auto;border-radius: 0px" >
+                                                            <h:outputText value="#{index + 1}" style="width: 2%;font-size: 12px;" />
+                                                        </p:column>               
+                                                        <p:column   style="font-size: 2.4vh;width: 8vh;text-align:center!important;border-radius: 0px"     headerText="#{userData.userDDs['NAME']}" >
+                                                            <h:outputText      value="#{table2.name}"  > 
+                                                            </h:outputText>                        
+                                                        </p:column>
+                                                        <p:column   style="font-size: 2.4vh;width: 8vh;text-align:center!important;border-radius: 0px"    headerText="#{userData.userDDs['BALANCE']}" >
+                                                            <h:outputText      value="#{table2.value}"> 
+                                                            </h:outputText>                        
+                                                        </p:column>
+
+                                                    </p:dataTable>
+
+
+                                                </h:panelGroup>
+                                            </div>
+                                            <div class="amr" style="display: inline-block;width: 21%; position: absolute; right: 27%;">
+                                                <h:panelGroup>
+                                                    <div style="padding: 20px 5px 20px 5px;
+                                                         background-color: #54724e;
+                                                         text-align: center;
+                                                         color: #fff;
+                                                         font-weight: 600;
+                                                         font-size: 17px;">
+                                                       
+                                                        <p:outputLabel value="#{userData.userDDs['Total_Receipts_For_The_Month']} " /></div>
+                                                    <p:dataTable  id="table3"
+                                                                  style="margin-top: 0px"
+                                                                  widgetVar="postRestrict" 
+                                                                  var="table3" 
+                                                                  rows="6"  
+                                                                  value="#{dashboardMB.cashByMonthList}"                    
+                                                                  paginator="true" 
+                                                                  rowIndexVar="index" 
+                                                                  emptyMessage="#{userData.userDDs['EMPTY_TABLE']}" >
+                                                        <p:column headerText="#" style="width: 2%;font-size: 15px;text-align: -webkit-auto;border-radius: 0px" >
+                                                            <h:outputText value="#{index + 1}" style="width: 2%;font-size: 12px;" />
+                                                        </p:column>               
+                                                        <p:column   style="font-size: 2.4vh;width: 8vh;text-align:center!important;border-radius: 0px"   headerText="#{userData.userDDs['NAME']}" >
+                                                            <h:outputText      value="#{table3.name}"  > 
+                                                            </h:outputText>                        
+                                                        </p:column>
+                                                        <p:column   style="font-size: 2.4vh;width: 8vh;text-align:center!important;border-radius: 0px"     headerText="#{userData.userDDs['BALANCE']}"  >
+                                                            <h:outputText      value="#{table3.value}"> 
+                                                            </h:outputText>                        
+                                                        </p:column>
+
+                                                    </p:dataTable>
+
+                                                </h:panelGroup>
+                                            </div>
+                                            <div class="amr" style="display: inline-block;width: 21%; position: absolute; right: 50%;">
+                                                <h:panelGroup>
+                                                    <div style="padding: 20px 5px 20px 5px;
+                                                         background-color: #3b50a1;
+                                                         text-align: center;
+                                                         color: #fff;
+                                                         font-weight: 600;
+                                                         font-size: 17px;">
+                                                        
+                                                        <p:outputLabel  value= "#{userData.userDDs['Number_Of_Receipts_Today']} " /></div>
+                                                    <p:dataTable  id="table4"
+                                                                  style="margin-top: 0px"
+                                                                  widgetVar="postRestrict" 
+                                                                  var="table4" 
+                                                                  rows="6"  
+                                                                  value="#{dashboardMB.cashByDateNumberList}"                    
+                                                                  paginator="true" 
+                                                                  rowIndexVar="index" 
+                                                                  emptyMessage="#{userData.userDDs['EMPTY_TABLE']}" >
+                                                        <p:column headerText="#" style="width: 2%;font-size: 15px;text-align: -webkit-auto;border-radius: 0px" >
+                                                            <h:outputText value="#{index + 1}" style="width: 2%;font-size: 12px;" />
+                                                        </p:column>               
+                                                        <p:column   style="font-size: 2.4vh;width: 8vh;text-align:center!important;border-radius: 0px"   headerText="#{userData.userDDs['NAME']}" >
+                                                            <h:outputText      value="#{table4.name}"  > 
+                                                            </h:outputText>                        
+                                                        </p:column>
+                                                        <p:column   style="font-size: 2.4vh;width: 8vh;text-align:center!important;border-radius: 0px"    headerText="#{userData.userDDs['BALANCE']}" >
+                                                            <h:outputText      value="#{table4.number}"> 
+                                                            </h:outputText>                        
+                                                        </p:column>
+
+                                                    </p:dataTable>
+
+                                                </h:panelGroup>
+                                            </div>
+                                            <div class="amr" style="display: inline-block;width: 21%; position: absolute; right: 73%;">
+                                                <h:panelGroup>
+                                                    <div style="padding: 20px 5px 20px 5px;
+                                                         background-color: #be2424;
+                                                         text-align: center;
+                                                         color: #fff;
+                                                         font-weight: 600;
+                                                         font-size: 17px;">
+                                                        
+                                                        <p:outputLabel value= "#{userData.userDDs['Number_Of_Receipts_Per_Month']} " /></div>
+                                                    <p:dataTable  id="table5"
+                                                                  style="margin-top: 0px"
+                                                                  widgetVar="postRestrict" 
+                                                                  var="table5" 
+                                                                  rows="6"  
+                                                                  value="#{dashboardMB.cashByMonthNumberList}"                    
+                                                                  paginator="true" 
+                                                                  rowIndexVar="index" 
+                                                                  emptyMessage="#{userData.userDDs['EMPTY_TABLE']}" >
+                                                        <p:column headerText="#" style="width: 2%;font-size: 15px;text-align: -webkit-auto;border-radius: 0px" >
+                                                            <h:outputText value="#{index + 1}" style="width: 2%;font-size: 12px;" />
+                                                        </p:column>               
+                                                        <p:column   style="font-size: 2.4vh;width: 8vh;text-align:center!important;border-radius: 0px"   headerText="#{userData.userDDs['NAME']}" >
+                                                            <h:outputText      value="#{table5.name}"  > 
+                                                            </h:outputText>                        
+                                                        </p:column>
+                                                        <p:column   style="font-size: 2.4vh;width: 8vh;text-align:center!important;border-radius: 0px"    headerText="#{userData.userDDs['BALANCE']}" >
+                                                            <h:outputText      value="#{table5.number}"> 
+                                                            </h:outputText>                        
+                                                        </p:column>
+
+                                                    </p:dataTable>
+
+                                                </h:panelGroup>
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                </div>
+                            </p>
+                        </p:tab>
+                        <p:tab title="#{userData.userDDs['SAFES']} " >
+                            <p class="p-m-0">
+                                
+                                <div   class="ui-g-12 ui-g-nopad" style='padding: 2% 3% 1% 2%; margin-top: -2%;'>
+                                    <div class="ui-g">
+                                        <div class="ui-g-12 ui-md-4" style="width: 100%;">
+                                            <div class="amr" style="display: inline-block;width: 90%; position: absolute;">
+
+                                                <p:dataTable  id="table1"
+                                                              style="margin-top: 0px"
+                                                              widgetVar="postRestrict" 
+                                                              var="table1" 
+                                                              rows="6"  
+                                                              value="#{dashboardMB.glBanksList}"                    
+                                                              paginator="true" 
+                                                              rowIndexVar="index" 
+                                                              emptyMessage="#{userData.userDDs['EMPTY_TABLE']}" >
+                                                    <p:column headerText="#" style="width: 2%;font-size: 15px;text-align: -webkit-auto;border-radius: 0px" >
+                                                        <h:outputText value="#{index + 1}" style="width: 2%;font-size: 12px;" />
+                                                    </p:column>               
+                                                    <p:column   style="font-size: 2.4vh;width: 8vh;text-align:center!important;border-radius: 0px"    headerText="#{userData.userDDs['NAME']}" >
+                                                        <h:outputText      value="#{table1.name}"  > 
+                                                        </h:outputText>                        
+                                                    </p:column>
+                                                    <p:column   style="font-size: 2.4vh;width: 8vh;text-align:center!important;border-radius: 0px"    headerText="#{userData.userDDs['BALANCE']}" >
+                                                        <h:outputText      value="#{table1.openinngBalance}"> 
+                                                        </h:outputText>                        
+                                                    </p:column>
+
+                                                </p:dataTable>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </p>
+                        </p:tab>
+                           
+                        <p:tab title="#{userData.userDDs['PAYMENTS']} "  rendered="#{ userData.userScreens['settlementdeed'].view 
+                                                              or userData.isAdmin}">
+                            <p class="p-m-0">
+                                <div   class="ui-g-12 ui-g-nopad" style='padding: 2% 3% 1% 2%; margin-top: -2%;'>
+                                    <div class="ui-g">
+
+                                        <div class="ui-g-12 ui-md-4" style="width: 100%;">
+                                            <div class="amr" style="display: inline-block;width: 21%; position: absolute;">
+                                                <h:panelGroup>
+                                                    <div style="padding: 20px 5px 20px 5px;
+                                                         background-color: #8f6cb0;
+                                                         text-align: center;
+                                                         color: #fff;
+                                                         font-weight: 600;
+                                                         font-size: 17px;">
+                                                       
+                                                        <p:outputLabel value= "#{userData.userDDs['Todays_Total_Payments']} "  /></div>
+                                                    <p:dataTable  id="table6"
+                                                                  style="margin-top: 0px"
+                                                                  widgetVar="postRestrict" 
+                                                                  var="table6" 
+                                                                  rows="6"  
+                                                                  value="#{dashboardMB.settlementByDateList}"                    
+                                                                  paginator="true" 
+                                                                  rowIndexVar="index" 
+                                                                  emptyMessage="#{userData.userDDs['EMPTY_TABLE']}" >
+                                                        <p:column headerText="#" style="width: 2%;font-size: 15px;text-align: -webkit-auto;border-radius: 0px" >
+                                                            <h:outputText value="#{index + 1}" style="width: 2%;font-size: 12px;" />
+                                                        </p:column>               
+                                                        <p:column   style="font-size: 2.4vh;width: 8vh;text-align:center!important;border-radius: 0px"    headerText="#{userData.userDDs['NAME']}" >
+                                                            <h:outputText      value="#{table6.name}"  > 
+                                                            </h:outputText>                        
+                                                        </p:column>
+                                                        <p:column   style="font-size: 2.4vh;width: 8vh;text-align:center!important;border-radius: 0px"    headerText="#{userData.userDDs['BALANCE']}" >
+                                                            <h:outputText      value="#{table6.value}"> 
+                                                            </h:outputText>                        
+                                                        </p:column>
+
+                                                    </p:dataTable>
+
+                                                </h:panelGroup>
+                                            </div>
+                                            <div class="amr" style="display: inline-block;width: 21%; position: absolute; right: 27%;">
+                                                <h:panelGroup>
+                                                    <div style="padding: 20px 5px 20px 5px;
+                                                         background-color: #54724e;
+                                                         text-align: center;
+                                                         color: #fff;
+                                                         font-weight: 600;
+                                                         font-size: 17px;">
+                                                        <p:outputLabel  value= "#{userData.userDDs['Total_Payments_For_The_Month']} "  /></div>
+                                                    <p:dataTable  id="table7"
+                                                                  style="margin-top: 0px"
+                                                                  widgetVar="postRestrict" 
+                                                                  var="table7" 
+                                                                  rows="6"  
+                                                                  value="#{dashboardMB.settlementByMonthList}"                    
+                                                                  paginator="true" 
+                                                                  rowIndexVar="index" 
+                                                                  emptyMessage="#{userData.userDDs['EMPTY_TABLE']}" >
+                                                        <p:column headerText="#" style="width: 2%;font-size: 15px;text-align: -webkit-auto;border-radius: 0px" >
+                                                            <h:outputText value="#{index + 1}" style="width: 2%;font-size: 12px;" />
+                                                        </p:column>               
+                                                        <p:column   style="font-size: 2.4vh;width: 8vh;text-align:center!important;border-radius: 0px"    headerText="#{userData.userDDs['NAME']}" >
+                                                            <h:outputText      value="#{table7.name}"  > 
+                                                            </h:outputText>                        
+                                                        </p:column>
+                                                        <p:column   style="font-size: 2.4vh;width: 8vh;text-align:center!important;border-radius: 0px"    headerText="#{userData.userDDs['BALANCE']}" >
+                                                            <h:outputText      value="#{table7.value}"> 
+                                                            </h:outputText>                        
+                                                        </p:column>
+
+                                                    </p:dataTable>
+
+                                                </h:panelGroup>
+                                            </div>
+                                            <div class="amr" style="display: inline-block;width: 21%; position: absolute; right: 50%;">
+                                                <h:panelGroup>
+                                                    <div style="padding: 20px 5px 20px 5px;
+                                                         background-color: #3b50a1;
+                                                         text-align: center;
+                                                         color: #fff;
+                                                         font-weight: 600;
+                                                         font-size: 17px;">
+                                                        
+                                                        <p:outputLabel value= "#{userData.userDDs['Number_Of_Payments_Today']} " /></div>
+                                                    <p:dataTable  id="table8"
+                                                                  style="margin-top: 0px"
+                                                                  widgetVar="postRestrict" 
+                                                                  var="table8" 
+                                                                  rows="6"  
+                                                                  value="#{dashboardMB.settlementByDateNumberList}"                    
+                                                                  paginator="true" 
+                                                                  rowIndexVar="index" 
+                                                                  emptyMessage="#{userData.userDDs['EMPTY_TABLE']}" >
+                                                        <p:column headerText="#" style="width: 2%;font-size: 15px;text-align: -webkit-auto;border-radius: 0px" >
+                                                            <h:outputText value="#{index + 1}" style="width: 2%;font-size: 12px;" />
+                                                        </p:column>               
+                                                        <p:column   style="font-size: 2.4vh;width: 8vh;text-align:center!important;border-radius: 0px"    headerText="#{userData.userDDs['NAME']}" >
+                                                            <h:outputText      value="#{table8.name}"  > 
+                                                            </h:outputText>                        
+                                                        </p:column>
+                                                        <p:column   style="font-size: 2.4vh;width: 8vh;text-align:center!important;border-radius: 0px"    headerText="#{userData.userDDs['BALANCE']}" >
+                                                            <h:outputText      value="#{table8.number}"> 
+                                                            </h:outputText>                        
+                                                        </p:column>
+
+                                                    </p:dataTable>
+
+                                                </h:panelGroup>
+                                            </div>
+                                            <div class="amr" style="display: inline-block;width: 21%; position: absolute; right: 73%;">
+                                                <h:panelGroup>
+                                                    <div style="padding: 20px 5px 20px 5px;
+                                                         background-color: #be2424;
+                                                         text-align: center;
+                                                         color: #fff;
+                                                         font-weight: 600;
+                                                         font-size: 17px;">
+                                                        
+                                                        <p:outputLabel value= "#{userData.userDDs['Number_Of_Payments_Per_Month']} " /></div>
+                                                    <p:dataTable  id="table9"
+                                                                  style="margin-top: 0px"
+                                                                  widgetVar="postRestrict" 
+                                                                  var="table9" 
+                                                                  rows="6"  
+                                                                  value="#{dashboardMB.settlementByMonthNumberList}"                    
+                                                                  paginator="true" 
+                                                                  rowIndexVar="index" 
+                                                                  emptyMessage="#{userData.userDDs['EMPTY_TABLE']}" >
+                                                        <p:column headerText="#" style="width: 2%;font-size: 15px;text-align: -webkit-auto;border-radius: 0px" >
+                                                            <h:outputText value="#{index + 1}" style="width: 2%;font-size: 12px;" />
+                                                        </p:column>               
+                                                        <p:column   style="font-size: 2.4vh;width: 8vh;text-align:center!important;border-radius: 0px"    headerText="#{userData.userDDs['NAME']}" >
+                                                            <h:outputText      value="#{table9.name}"  > 
+                                                            </h:outputText>                        
+                                                        </p:column>
+                                                        <p:column   style="font-size: 2.4vh;width: 8vh;text-align:center!important;border-radius: 0px"     headerText="#{userData.userDDs['BALANCE']}" >
+                                                            <h:outputText      value="#{table9.number}"> 
+                                                            </h:outputText>                        
+                                                        </p:column>
+
+                                                    </p:dataTable>
+
+                                                </h:panelGroup>
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                </div>
+                            </p>
+                        </p:tab>
+                        	
+
+                        <p:tab title="#{userData.userDDs['TRANSFERS']} " rendered="#{userData.userScreens['glBankTransaction'].view or userData.isAdmin }">
+                            <p class="p-m-0">
+                                <div   class="ui-g-12 ui-g-nopad" style='padding: 2% 3% 1% 2%; margin-top: -2%;'>
+                                    <div class="ui-g">
+
+                                        <div class="ui-g-12 ui-md-4" style="width: 100%;">
+                                            <div class="amr" style="display: inline-block;width: 21%; position: absolute;">
+                                                <h:panelGroup>
+                                                    <div style="padding: 20px 5px 20px 5px;
+                                                         background-color: #8f6cb0;
+                                                         text-align: center;
+                                                         color: #fff;
+                                                         font-weight: 600;
+                                                         font-size: 17px;">
+                                                        <p:outputLabel value="#{userData.userDDs['Todays_Total_Transfers']}" /></div>
+                                                    <p:dataTable  id="table10"
+                                                                  style="margin-top: 0px"
+                                                                  widgetVar="postRestrict" 
+                                                                  var="table10" 
+                                                                  rows="6"  
+                                                                  value="#{dashboardMB.transferByDateList}"                    
+                                                                  paginator="true" 
+                                                                  rowIndexVar="index" 
+                                                                  emptyMessage="#{userData.userDDs['EMPTY_TABLE']}" >
+                                                        <p:column headerText="#" style="width: 2%;font-size: 15px;text-align: -webkit-auto;border-radius: 0px" >
+                                                            <h:outputText value="#{index + 1}" style="width: 2%;font-size: 12px;" />
+                                                        </p:column>               
+                                                        <p:column   style="font-size: 2.4vh;width: 8vh;text-align:center!important;border-radius: 0px"    headerText="#{userData.userDDs['NAME']}" >
+                                                            <h:outputText      value="#{table10.name}"  > 
+                                                            </h:outputText>                        
+                                                        </p:column>
+                                                        <p:column   style="font-size: 2.4vh;width: 8vh;text-align:center!important;border-radius: 0px"     headerText="#{userData.userDDs['BALANCE']}" >
+                                                            <h:outputText      value="#{table10.value}"> 
+                                                            </h:outputText>                        
+                                                        </p:column>
+
+                                                    </p:dataTable>
+
+                                                </h:panelGroup>
+                                            </div>
+                                            <div class="amr" style="display: inline-block;width: 21%; position: absolute; right: 27%;">
+                                                <h:panelGroup>
+                                                    <div style="padding: 20px 5px 20px 5px;
+                                                         background-color: #54724e;
+                                                         text-align: center;
+                                                         color: #fff;
+                                                         font-weight: 600;
+                                                         font-size: 17px;">
+                                                        
+                                                        <p:outputLabel value="#{userData.userDDs['Total_Transfers_For_The_Month']}"/></div>
+                                                    <p:dataTable  id="table11"
+                                                                  style="margin-top: 0px"
+                                                                  widgetVar="postRestrict" 
+                                                                  var="table11" 
+                                                                  rows="6"  
+                                                                  value="#{dashboardMB.transferByMonthList}"                    
+                                                                  paginator="true" 
+                                                                  rowIndexVar="index" 
+                                                                  emptyMessage="#{userData.userDDs['EMPTY_TABLE']}" >
+                                                        <p:column headerText="#" style="width: 2%;font-size: 15px;text-align: -webkit-auto;border-radius: 0px" >
+                                                            <h:outputText value="#{index + 1}" style="width: 2%;font-size: 12px;" />
+                                                        </p:column>               
+                                                        <p:column   style="font-size: 2.4vh;width: 8vh;text-align:center!important;border-radius: 0px"    headerText="#{userData.userDDs['NAME']}">
+                                                            <h:outputText      value="#{table11.name}"  > 
+                                                            </h:outputText>                        
+                                                        </p:column>
+                                                        <p:column   style="font-size: 2.4vh;width: 8vh;text-align:center!important;border-radius: 0px"    headerText="#{userData.userDDs['BALANCE']}" >
+                                                            <h:outputText      value="#{table11.value}"> 
+                                                            </h:outputText>                        
+                                                        </p:column>
+
+                                                    </p:dataTable>
+
+                                                </h:panelGroup>
+                                            </div>
+                                            <div class="amr" style="display: inline-block;width: 21%; position: absolute; right: 50%;">
+                                                <h:panelGroup>
+                                                    <div style="padding: 20px 5px 20px 5px;
+                                                         background-color: #3b50a1;
+                                                         text-align: center;
+                                                         color: #fff;
+                                                         font-weight: 600;
+                                                         font-size: 17px;">
+                                                       
+                                                        <p:outputLabel  value="#{userData.userDDs['Number_Of_Transfers_Today']}" /></div>
+                                                    <p:dataTable  id="table12"
+                                                                  style="margin-top: 0px"
+                                                                  widgetVar="postRestrict" 
+                                                                  var="table12" 
+                                                                  rows="6"  
+                                                                  value="#{dashboardMB.transferByDateNumberList}"                    
+                                                                  paginator="true" 
+                                                                  rowIndexVar="index" 
+                                                                  emptyMessage="#{userData.userDDs['EMPTY_TABLE']}" >
+                                                        <p:column headerText="#" style="width: 2%;font-size: 15px;text-align: -webkit-auto;border-radius: 0px" >
+                                                            <h:outputText value="#{index + 1}" style="width: 2%;font-size: 12px;" />
+                                                        </p:column>               
+                                                        <p:column   style="font-size: 2.4vh;width: 8vh;text-align:center!important;border-radius: 0px"    headerText="#{userData.userDDs['NAME']}" >
+                                                            <h:outputText      value="#{table12.name}"  > 
+                                                            </h:outputText>                        
+                                                        </p:column>
+                                                        <p:column   style="font-size: 2.4vh;width: 8vh;text-align:center!important;border-radius: 0px"    headerText="#{userData.userDDs['BALANCE']}" >
+                                                            <h:outputText      value="#{table12.number}"> 
+                                                            </h:outputText>                        
+                                                        </p:column>
+
+                                                    </p:dataTable>
+
+                                                </h:panelGroup>
+                                            </div>
+                                            <div class="amr" style="display: inline-block;width: 21%; position: absolute; right: 73%;">
+                                                <h:panelGroup>
+                                                    <div style="padding: 20px 5px 20px 5px;
+                                                         background-color: #be2424;
+                                                         text-align: center;
+                                                         color: #fff;
+                                                         font-weight: 600;
+                                                         font-size: 17px;">
+                                                         
+                                                        <p:outputLabel value="#{userData.userDDs['Number_Of_Transfers_Per_Month']}" /></div>
+                                                    <p:dataTable  id="table13"
+                                                                  style="margin-top: 0px"
+                                                                  widgetVar="postRestrict" 
+                                                                  var="table13" 
+                                                                  rows="6"  
+                                                                  value="#{dashboardMB.transferByMonthNumberList}"                    
+                                                                  paginator="true" 
+                                                                  rowIndexVar="index" 
+                                                                  emptyMessage="#{userData.userDDs['EMPTY_TABLE']}" >
+                                                        <p:column headerText="#" style="width: 2%;font-size: 15px;text-align: -webkit-auto;border-radius: 0px" >
+                                                            <h:outputText value="#{index + 1}" style="width: 2%;font-size: 12px;" />
+                                                        </p:column>               
+                                                        <p:column   style="font-size: 2.4vh;width: 8vh;text-align:center!important;border-radius: 0px"    headerText="#{userData.userDDs['NAME']}" >
+                                                            <h:outputText      value="#{table13.name}"  > 
+                                                            </h:outputText>                        
+                                                        </p:column>
+                                                        <p:column   style="font-size: 2.4vh;width: 8vh;text-align:center!important;border-radius: 0px"    headerText="#{userData.userDDs['BALANCE']}" >
+                                                            <h:outputText      value="#{table13.number}"> 
+                                                            </h:outputText>                        
+                                                        </p:column>
+
+                                                    </p:dataTable>
+
+                                                </h:panelGroup>
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                </div>
+                            </p>
+                        </p:tab>
+                        <p:tab title="#{userData.userDDs['GYM']}"  rendered="#{userData.userScreens['gmitemsymbol'].view 
+                                                          or userData.userScreens['gmsubscriptions'].view 
+                                                          or userData.userScreens['gmsubscriptionstatue'].view 
+                                                          or userData.isAdmin}">
+                            <p class="p-m-0">
+                                <div   class="ui-g-12 ui-g-nopad" style='padding: 2% 3% 1% 2%; margin-top: -2%;'>
+                                    <div class="ui-g">
+
+                                        <div class="ui-g-12 ui-md-4" style="width: 100%;">
+                                            <div class="amr" style="display: inline-block;width: 20%;position: absolute;">
+                                                <h:panelGroup>
+                                                    <div style="padding: 20px 5px 20px 5px;
+                                                         background-color: #8f6cb0;
+                                                         text-align: center;
+                                                         color: #fff;
+                                                         font-weight: 600;
+                                                         font-size: 17px;">
+                                                     
+                                                        <p:outputLabel value=   "#{userData.userDDs['Todays_Total_Subscriptions']}" /></div>
+                                                    <div style="text-align: center;padding: 25px;background-color: #ece7eb;border-radius: 0; height: 130px;">
+                                                        <p:outputLabel  value="#{dashboardMB.totalNetGmByDate}" />
+                                                    </div>
+
+                                                </h:panelGroup>
+                                            </div>
+                                            <div class="amr" style="display: inline-block;width: 20%;position: absolute;right: 27%;">
+                                                <h:panelGroup>
+                                                    <div style="padding: 20px 5px 20px 5px;
+                                                         background-color: #54724e;
+                                                         text-align: center;
+                                                         color: #fff;
+                                                         font-weight: 600;
+                                                         font-size: 17px;">
+                                                          
+                                                        <p:outputLabel value= "#{userData.userDDs['Totat_Subscriptions_For_The_Month']}" /></div>
+                                                    <div style="text-align: center;padding: 25px;background-color: #ece7eb;border-radius: 0; height: 130px;">
+                                                        <p:outputLabel  value="#{dashboardMB.totalNetGmByMonth}" />
+                                                    </div>
+
+                                                </h:panelGroup>
+                                            </div>
+                                    
+                                            
+                                            <div class="amr" style="display: inline-block;width: 20%;position: absolute;right: 50%;">
+                                                <h:panelGroup>
+                                                    <div style="padding: 20px 5px 20px 5px;
+                                                         background-color: #3b50a1;
+                                                         text-align: center;
+                                                         color: #fff;
+                                                         font-weight: 600;
+                                                         font-size: 17px;">
+                                                         
+                                                        <p:outputLabel value="#{userData.userDDs['Number_Of_Subscription_Bills_Today']}" /></div>
+                                                    <div style="text-align: center;padding: 25px;background-color: #ece7eb;border-radius: 0; height: 130px;">
+                                                        <p:outputLabel  value="#{dashboardMB.invNumGmByDate}" />
+                                                    </div>
+
+                                                </h:panelGroup>
+                                            </div>
+                                           
+                                            <div class="amr" style="display: inline-block;width: 20%;position: absolute;right: 73%;">
+                                                <h:panelGroup>
+                                                    <div style="padding: 20px 5px 20px 5px;
+                                                         background-color: #be2424;
+                                                         text-align: center;
+                                                         color: #fff;
+                                                         font-weight: 600;
+                                                         font-size: 17px;">
+                                                     
+                                                        <p:outputLabel value="#{userData.userDDs['Number_Of_Monthly_Subscription_Bills']}" /></div>
+                                                    <div style="text-align: center;padding: 25px;background-color: #ece7eb;border-radius: 0; height: 130px;">
+                                                        <p:outputLabel  value="#{dashboardMB.invNumGmByMonth}"  />
+                                                    </div>
+
+                                                </h:panelGroup>
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                </div>
+                            </p>
+                        </p:tab>
+                    </p:tabView>
+                </div>
+
+            </div>
+        </h:form>
+    </ui:define>
+
+</ui:composition>

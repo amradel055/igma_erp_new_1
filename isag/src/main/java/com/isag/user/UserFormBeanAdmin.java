@@ -1,0 +1,492 @@
+/*
+ * To change this license header, choose License Headers in Project Properties.
+ * To change this template file, choose Tools | Templates
+ * and open the template in the editor.
+ */
+package com.isag.user;
+
+import com.isag.businessservice.CompanyService;
+import com.isag.businessservice.EmployeeService;
+import com.isag.businessservice.SymbolService;
+import com.isag.converter.EmployeeConverter;
+import com.isag.entity.CompanyLanguage;
+import com.isag.entity.Employee;
+import com.isag.entity.IsagCompany;
+import com.isag.entity.IsagRole;
+import com.isag.entity.IsagUser;
+import com.isag.entity.Symbol;
+import com.isag.isag.BaseFormBean;
+import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import javax.annotation.PostConstruct;
+import javax.ejb.EJB;
+import javax.faces.application.FacesMessage;
+import javax.faces.bean.ViewScoped;
+import javax.faces.context.FacesContext;
+import javax.inject.Named;
+import org.primefaces.context.RequestContext;
+import com.isag.businessservice.IsagUserService;
+
+/**
+ *
+ * @author hq002
+ */
+@Named(value = "userFormBeanAdmin")
+@ViewScoped
+public class UserFormBeanAdmin extends BaseFormBean implements Serializable {
+
+    private String userName;
+    private String userPassword;
+    private String userCode;
+    private Symbol userLang;
+    private String userCompanyCode;
+    private Employee employeeSelected;
+    private List<IsagCompany> userCompany;
+    private IsagCompany company;
+    private IsagRole role;
+    private IsagUser userDetails;
+    private Integer selectedCompanyId;
+    private IsagRole roleId;
+    private Integer userId;
+    private Integer selectedLangId;
+    private Integer master;
+    private List<Symbol> languages;
+    private List<Employee> employeeList;
+
+    private Integer companyId;
+
+    private EmployeeConverter employeeConverter;
+
+    @EJB
+    private IsagUserService userService;
+
+    @EJB
+    private CompanyService companyService;
+
+    @EJB
+    private SymbolService symbolService;
+
+    @EJB
+    private EmployeeService employeeService;
+
+    /**
+     * Creates a new instance of UserFormBean
+     */
+    public UserFormBeanAdmin() {
+    }
+
+    @Override
+    public String save() {
+        try {
+            userDetails = new IsagUser();
+            if (userName != null && userPassword != null && userCode != null && selectedLangId != null) {
+
+                userDetails.setName(userName.trim());
+                userDetails.setPassword(userPassword);
+                userCode = userCompanyCode + "" + userCode;
+                userDetails.setUserCode(userCode);
+                Symbol sym = new Symbol();
+                sym.setId(selectedLangId);
+                userDetails.setLang(sym);
+                userDetails.setMaster(getMaster());
+                IsagCompany companySelected = new IsagCompany();
+                companySelected.setId(selectedCompanyId);
+                userDetails.setCompanyId(companySelected);
+                userDetails.setEmployeeId(employeeSelected);
+                if (getScreenMode().equalsIgnoreCase("add")) {
+                    userDetails.setCreationDate(new Date());
+                    userDetails.setCreatedBy(getUserData().getUser());
+                    try {
+//                        Branch b = null;
+//                        if (userData.getSelectedBranch() != null) {
+//                            b = branchService.findBranch(userData.getSelectedBranch());
+//                        }
+//                        userDetails.setBranchId(b);
+                        userService.addUser(userDetails);
+                        FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, getUserData().getUserDDs().get("INFO"), getUserData().getUserDDs().get("SAVED")));
+                    } catch (Exception e) {
+                        FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, getUserData().getUserDDs().get("ERROR"), getUserData().getUserDDs().get("DUBLICATED")));
+                        saveError(e, "UserFormBean", "save");
+                        return null;
+                    }
+
+                } else if (getScreenMode().equalsIgnoreCase("edit")) {
+                    userDetails.setModifiedBy(getUserData().getUser());
+                    userDetails.setModificationDate(new Date());
+                    userDetails.setId(userId);
+                    userDetails.setCompanyId(company);
+                    try {
+                        userService.updateUser(userDetails);
+                        FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, "INFO", "SAVED"));
+                    } catch (Exception e) {
+                        FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, "ERROR", "DUBLICATED"));
+                        saveError(e, "UserFormBean", "save");
+                        return null;
+
+                    }
+
+                }
+                exit("../user/userList.xhtml");
+                return "";
+            }
+            return "";
+        } catch (Exception e) {
+            saveError(e, "UserFormBean", "save");
+            return null;
+        }
+
+    }
+
+    @Override
+    @PostConstruct
+    public void init() {
+        try {
+            load();
+        } catch (Exception e) {
+            saveError(e, "UserFormBean", "init");
+        }
+    }
+
+    @Override
+    public void load() {
+        try {
+            if (getScreenMode() != null) {
+                if (getScreenMode().equalsIgnoreCase("add")) {
+                    setUserDetailsEmpty();
+                } else if (getScreenMode().equalsIgnoreCase("edit")) {
+
+                    userId = (Integer) (getContext().getSessionMap().get("selecteduser"));
+                    if (userId != null) {
+                        userDetails = userService.findUser(userId);
+                        if (userDetails != null) {
+                            setUserDetails();
+                        }
+                    }
+                }
+            }
+        } catch (Exception e) {
+            saveError(e, "UserFormBean", "load");
+        }
+    }
+
+    public void onCompanyListChange() {
+        try {
+            userCompanyCode = "";
+            if (selectedCompanyId != null) {
+                List<CompanyLanguage> companyLanguages = companyService.getCompanyLanguages(selectedCompanyId);
+                languages = new ArrayList<>();
+                for (CompanyLanguage companyLanguage : companyLanguages) {
+                    languages.add(companyLanguage.getSymbol());
+                }
+                for (IsagCompany usercom : userCompany) {
+                    if (usercom.getId().equals(selectedCompanyId)) {
+                        setUserCompanyCode(usercom.getCode());
+
+                    }
+                }
+                RequestContext.getCurrentInstance().update("form:lan");
+//                RequestContext.getCurrentInstance().update("form:code");
+            }
+        } catch (Exception e) {
+            saveError(e, "UserFormBean", "onCompanyListChange");
+        }
+    }
+
+    public void onLanguageListChange() {
+        try {
+            if (languages != null) {
+                for (Symbol userLanguage : languages) {
+                    if (userLanguage.getId().equals(selectedLangId)) {
+                        Symbol sym = new Symbol();
+                        sym.setId(selectedLangId);
+                        setUserLang(sym);
+
+                    }
+                }
+            }
+        } catch (Exception e) {
+            saveError(e, "UserFormBean", "onLanguageListChange");
+        }
+    }
+
+    public void setUserDetailsEmpty() {
+        try {
+            // set User details Empty if screenMode Add
+            userCompany = new ArrayList<>();
+            languages = new ArrayList<>();
+            userCode = "";
+            userName = " ";
+            userPassword = "";
+            if (selectedCompanyId != null) {
+                List<CompanyLanguage> companyLanguages = companyService.getCompanyLanguages(selectedCompanyId);
+                for (CompanyLanguage companyLanguage : companyLanguages) {
+                    languages.add(companyLanguage.getSymbol());
+                }
+            } else {
+                userCompanyCode = "";
+                languages = symbolService.getLanguagesWhereCompanyNull();
+
+            }
+        } catch (Exception e) {
+            saveError(e, "UserFormBean", "setUserDetailsEmpty");
+        }
+    }
+
+    public void setUserDetails() {
+        try {
+            // set user details if screenMode Edit
+            userCompany = new ArrayList<>();
+            languages = new ArrayList<>();
+            company = userDetails.getCompanyId();
+            if (company != null) {
+                selectedCompanyId = company.getId();
+                userCompanyCode = company.getCode();
+            }
+            if (company != null && company.getId() != null) {
+                userName = userDetails.getName();
+                master = userDetails.getMaster();
+                userPassword = userDetails.getPassword();
+                userCode = userDetails.getUserCode().substring(3);
+                employeeSelected = userDetails.getEmployeeId();
+                List<CompanyLanguage> companyLanguages = companyService.getCompanyLanguages(selectedCompanyId);
+                for (CompanyLanguage companyLanguage : companyLanguages) {
+                    languages.add(companyLanguage.getSymbol());
+                }
+                userCompany.add(company);
+                userCompanyCode = company.getCode();
+                selectedCompanyId = userDetails.getCompanyId().getId();
+                selectedLangId = userDetails.getLang().getId();
+
+            } else {
+                // this our user admin show all details
+                userName = userDetails.getName();
+                master = userDetails.getMaster();
+                userPassword = userDetails.getPassword();
+                userCode = userDetails.getUserCode();
+                employeeSelected = userDetails.getEmployeeId();
+
+//            userLang = userDetails.getLang();
+                try {
+                    languages = symbolService.getLanguagesWhereCompanyNull();
+                    userCompany = companyService.getAllCompanies();
+                    if (userDetails.getCompanyId().getId() != null) {
+                        selectedCompanyId = userDetails.getCompanyId().getId();
+                    }
+                    selectedLangId = userDetails.getLang().getId();
+
+                } catch (Exception e) {
+                }
+            }
+        } catch (Exception e) {
+            saveError(e, "UserFormBean", "setUserDetails");
+        }
+    }
+
+    public String cancel() {
+        try {
+            exit("../user/userList.xhtml");
+            return "";
+        } catch (Exception e) {
+            saveError(e, "UserFormBean", "cancel");
+            return null;
+        }
+    }
+
+    @Override
+    public String getScreenName() {
+        return "user";
+    }
+
+    public String getUserName() {
+        return userName;
+    }
+
+    public void setUserName(String userName) {
+        this.userName = userName;
+    }
+
+    public Symbol getUserLang() {
+        return userLang;
+    }
+
+    public void setUserLang(Symbol userLang) {
+        this.userLang = userLang;
+    }
+
+    public String getUserCompanyCode() {
+        return userCompanyCode;
+    }
+
+    public void setUserCompanyCode(String userCompanyCode) {
+        this.userCompanyCode = userCompanyCode;
+    }
+
+    public List<IsagCompany> getUserCompany() {
+        if (userCompany == null || userCompany.isEmpty()) {
+            userCompany = companyService.getAllCompanies();
+        }
+        return userCompany;
+    }
+
+    public void setUserCompany(List<IsagCompany> userCompanies) {
+        this.userCompany = userCompanies;
+    }
+
+    public IsagCompany getCompany() {
+        return company;
+    }
+
+    public void setCompany(IsagCompany company) {
+        this.company = company;
+    }
+
+    public IsagRole getRole() {
+        return role;
+    }
+
+    public void setRole(IsagRole role) {
+        this.role = role;
+    }
+
+    public IsagUser getUserDetails() {
+        return userDetails;
+    }
+
+    public void setUserDetails(IsagUser userDetails) {
+        this.userDetails = userDetails;
+    }
+
+    public String getUserPassword() {
+        userPassword = "222222222222";
+        return userPassword;
+    }
+
+    public void setUserPassword(String userPassword) {
+        this.userPassword = userPassword;
+    }
+
+    public Integer getSelectedCompanyId() {
+        return selectedCompanyId;
+    }
+
+    public void setSelectedCompanyId(Integer CompanyId) {
+        this.selectedCompanyId = CompanyId;
+    }
+
+    public IsagRole getRoleId() {
+        return roleId;
+    }
+
+    public void setRoleId(IsagRole roleId) {
+        this.roleId = roleId;
+    }
+
+    public Integer getUserId() {
+        return userId;
+    }
+
+    public void setUserId(Integer userId) {
+        this.userId = userId;
+    }
+
+    public String getUserCode() {
+        return userCode;
+    }
+
+    public void setUserCode(String userCode) {
+        this.userCode = userCode;
+    }
+
+    public void setLanguages(List<Symbol> languages) {
+        this.languages = languages;
+    }
+
+    public List<Symbol> getLanguages() {
+        return languages;
+    }
+
+    public Integer getSelectedLangId() {
+        return selectedLangId;
+    }
+
+    public void setSelectedLangId(Integer selectedLangId) {
+        this.selectedLangId = selectedLangId;
+    }
+
+    /**
+     * @return the master
+     */
+    public Integer getMaster() {
+        return master;
+    }
+
+    /**
+     * @param master the master to set
+     */
+    public void setMaster(Integer master) {
+        this.master = master;
+    }
+
+    /**
+     * @return the employeeList
+     */
+    public List<Employee> getEmployeeList() {
+        if ((employeeList == null || employeeList.isEmpty()) && getUserData().getCompany() != null) {
+            employeeList = employeeService.getAllEmployeeListByCompanyId(getUserData().getCompany().getId());
+            setEmployeeConverter(new EmployeeConverter(employeeList));
+        }
+        return employeeList;
+    }
+
+    /**
+     * @param employeeList the employeeList to set
+     */
+    public void setEmployeeList(List<Employee> employeeList) {
+        this.employeeList = employeeList;
+    }
+
+    /**
+     * @return the employeeConverter
+     */
+    public EmployeeConverter getEmployeeConverter() {
+        return employeeConverter;
+    }
+
+    /**
+     * @param employeeConverter the employeeConverter to set
+     */
+    public void setEmployeeConverter(EmployeeConverter employeeConverter) {
+        this.employeeConverter = employeeConverter;
+    }
+
+    /**
+     * @return the employeeSelected
+     */
+    public Employee getEmployeeSelected() {
+        return employeeSelected;
+    }
+
+    /**
+     * @param employeeSelected the employeeSelected to set
+     */
+    public void setEmployeeSelected(Employee employeeSelected) {
+        this.employeeSelected = employeeSelected;
+    }
+
+    /**
+     * @return the companyId
+     */
+    public Integer getCompanyId() {
+        return companyId;
+    }
+
+    /**
+     * @param companyId the companyId to set
+     */
+    public void setCompanyId(Integer companyId) {
+        this.companyId = companyId;
+    }
+
+}
